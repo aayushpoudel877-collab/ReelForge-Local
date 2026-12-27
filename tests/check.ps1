@@ -14,3 +14,13 @@ if($LASTEXITCODE){throw 'Invalid caption module'}
 python -c "import ast,pathlib; ast.parse(pathlib.Path('wan.py').read_text())"
 if($LASTEXITCODE){throw 'Invalid generator module'}
 Write-Host 'Source checks passed'
+
+foreach($file in 'ProEdit.ps1','Add-LTX.ps1'){
+    $syntax=$null
+    $null=[Management.Automation.Language.Parser]::ParseFile((Resolve-Path $file).Path,[ref]$null,[ref]$syntax)
+    if($syntax.Count){throw ($syntax | Out-String)}
+}
+foreach($file in 'director.mjs','render.mjs','vision.mjs','verify.mjs'){
+    node --check $file
+    if($LASTEXITCODE){throw "Invalid module $file"}
+}
