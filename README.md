@@ -2,13 +2,14 @@
 
 [Download ZIP](https://github.com/aayushpoudel877-collab/ReelForge-Local/archive/refs/heads/main.zip) · [Windows source checks](https://github.com/aayushpoudel877-collab/ReelForge-Local/actions)
 
-A Windows x64 setup kit for vertical reels. Cut footage in Shotcut, build motion graphics with Remotion, transcribe audio locally with Whisper medium and match a reference reel locally with CLIP. Optional generation tools include Wan and LTX Desktop. **Preview release** — end-to-end installation and GPU inference still need hardware validation.
+A Windows x64 setup kit for vertical reels. Cut footage in Shotcut, build motion graphics with Remotion, transcribe audio locally with Whisper medium and edit from a reference and a written brief using CLIP and Qwen3-VL. Optional generation tools include Wan and LTX Desktop. **Preview release** — end-to-end installation and GPU inference still need hardware validation.
 
 ## Start here
 
 1. Download the ZIP on the target PC and extract all files together. Alternatively clone this repo. Review the scripts before running. If Windows marks the downloaded scripts as unsigned and blocks them, use a reviewed Git clone or contact your administrator.
 2. Double-click **Setup.cmd** as a standard user. Pick a short local parent path like D:\Video. Setup creates D:\Video\ReelForge. Keep this folder private and separate from the source repository.
-3. Choose **Yes** for the generation pack or **No** for editing and captions only. Allow time for downloads. Keep the window open until you see the verification result and status table.
+3. Choose whether to install Wan. For reference editing alone, select **No**. After the test render, choose a Qwen3-VL model for **ProEdit**. LTX Desktop is offered independently afterward. Nothing is edited during setup.
+4. Upgrading an earlier installation? Extract the new ZIP separately and select the same parent in Setup.cmd. Keep the managed ReelForge folder in place. Existing model choices are retained. Use **ChooseModel.cmd** to switch models.
 
 | Choice | Suggested machine | Setup downloads |
 |---|---|---|
@@ -16,6 +17,40 @@ A Windows x64 setup kit for vertical reels. Cut footage in Shotcut, build motion
 | Add generation | Same OS, modern NVIDIA RTX with BF16, current CUDA 12.8 compatible driver, 12 GB+ VRAM, 32 GB+ RAM, 50 GB free, Python 3.10–3.12 | Above plus isolated Python environment, CUDA PyTorch and Wan 2.1 T2V 1.3B Diffusers weights |
 
 These are planning estimates. Generation can be slow and can exceed available memory. AMD, Intel and CPU-only PCs should choose No. The generator uses the default CUDA device. Wan produces 432 by 768 draft shots, 49 frames at 16 fps. The Remotion test is full HD portrait.
+
+## ProEdit — edit from a reference and brief
+
+Place one example in **reference**, put original clips in **raw** and optional inserts in **broll**. Supply plenty of extra footage so the editor has real choices. Write the desired sequence in **brief.txt**, preferably one visual cue per line. For example:
+
+> Open on a wide shot of students entering the college.  
+> Cut to a close-up of someone writing when the narration mentions preparation.  
+> Finish with a confident group leaving the classroom. Keep faces in frame and colors natural.
+
+Add **voiceover.wav** in the workspace if needed. Double-click **ProEdit.cmd**. Each run creates a separate folder under **out**. Start with **final.mp4**. With timed narration, review **final.srt** and **subtitled.mp4** (selectable captions). Camera audio is muted. The narration cannot exceed the reference cut. Proofread the transcript before publishing.
+
+| Stage | What runs locally |
+|---|---|
+| Plan | Qwen3-VL sees up to ten reference frames, the brief and optional Whisper transcription. It outlines the opening, progression, closing and visual style. |
+| Select | CLIP ranks source segments. Qwen compares three frames from each of up to four candidates against the reference shot and current narration. |
+| Finish | FFmpeg renders portrait cuts with per-shot crop placement, brightness and a choice of four restrained grades. |
+| Review | Qwen compares reference and output midpoints and can request one reframing pass. The original export stays on disk. |
+| Revise | Read decisions.json and review.json. Change timeline.json and drag it onto ReRender.cmd to export a new cut. Focus accepts left, center, right or fit. Grade accepts natural, muted, soft or punchy. |
+
+ProEdit uses the first 60 seconds of the reference, estimates hard cuts at 10 fps and splits long holds at four seconds. It scans beyond the fast editor's two-minute source limit. Use trimmed clips for long shoots. Frame sampling can miss short gestures and subtle cuts. The review is a framing check, not a review of every frame or the final audio. This workflow creates narrated montages. Dialogue assembly, motion graphics, transitions and final sound design remain manual. LTX is a separate generation tool.
+
+### Which model should I choose?
+
+Setup estimates a fit from NVIDIA memory, RAM and available disk. It favors GPU fit, with CPU offload suggestions up to 8B. You can override it or skip and choose later. The largest model is intended for workstations with substantial memory. Model size does not guarantee a better edit. Test on a short example before committing to a long job.
+
+| [Qwen3-VL](https://ollama.com/library/qwen3-vl/tags) | Approximate weight download | Suggested GPU memory for automatic selection |
+|---|---:|---:|
+| 235B | 143 GB | 160 GB |
+| 32B | 21 GB | 28 GB |
+| 8B | 6.2 GB | 10 GB |
+| 4B | 3.3 GB | 7 GB |
+| 2B | 2 GB | 5 GB |
+
+The [portable Ollama runtime](https://docs.ollama.com/windows) and temporary archive need extra storage. Setup verifies the GitHub release digest, pulls the chosen model and checks that it identifies a blue test card before saving the choice. The launcher runs a separate loopback service with cloud features disabled. Models stay under vision-runtime/models. Switching retains existing weights. The editor stops on model errors instead of silently using a smaller model or an online service. For the faster CLIP-only path use AutoEdit.cmd.
 
 ## Optional LTX Desktop
 
@@ -57,4 +92,4 @@ Keep source clips in raw, inserts in broll, sound in music and sfx, reaction cli
 
 The first failed command stops setup. Read the error above the table. For missing winget, install Microsoft App Installer. If a package lacks user scope or needs elevation, have an administrator install the named prerequisite separately. Restart if Windows requests it. Check node, npm, git, ffmpeg and ffprobe in a new terminal and reopen Setup.cmd with the same parent. If an interrupted download or scaffold left partial files, use a fresh parent. Never delete a workspace containing projects to retry setup.
 
-GitHub Actions checks Windows source and runs the CLIP montage and re-render on synthetic cards in Linux. It does not exercise the Windows setup UI, LTX installer or GPU inference.
+GitHub Actions checks source on Windows and synthetic exports on Linux. Manual workflow runs also exercise local 2B inference with synthetic inputs and a fixture transcript. These checks do not cover the full Windows installation, real Whisper transcription, LTX or large GPU models.
