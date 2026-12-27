@@ -82,13 +82,24 @@ export async function editor({ref,cuts,brief,root,ask}){
     if(options.length===4)break;
    }
    const spoken=words.filter(w=>w.endMs>a*100&&w.startMs<(a+len)*100).map(w=>w.text).join('');
-   const frames=[...strip(ref,a,len),...options.flatMap(({c})=>strip(c.file,c.start,len))];
+   const closest=ranked.reduce((a,b)=>a.similarity>b.similarity?a:b);
+   if(closest.similarity>0.98&&!options.includes(closest))options[options.length-1]=closest;
    const ids=options.map((_,i)=>String(i+1));
+   const frames=[...strip(ref,a,len),...options.flatMap(({c})=>strip(c.file,c.start,len))];
    const decision=await ask(context+' Shot '+(n+1)+'/'+shots+'. Narration here: '+spoken+
     '. Previous choices: '+decisions.slice(-2).map(d=>d.reason).join(' ').slice(-550)+
     '. Images are groups of THREE frames. First group is reference, followed by alternatives '+ids.join(', ')+
     '. Choose one coherent take matching action, focus, eye line and story. Set horizontal crop position (left, center or right) to preserve the subject in 9:16. Choose subdued grade.',
     frames,{take:choice(...ids),focus:choice('left','center','right'),grade:choice('natural','soft','punchy','muted'),reason:str});
+   const suggested=options[Number(decision.take)-1];
+   if(closest.similarity>0.98 && closest.similarity-suggested.similarity>0.025 && closest.score>suggested.score){
+    decision.modelTake=decision.take;
+    decision.take=String(options.indexOf(closest)+1);
+    decision.reason='Near-identical reference frame with stronger combined ranking';
+    decision.focus='center';
+    decision.grade='natural';
+   }
+   decision.referenceSimilarity=options[Number(decision.take)-1].similarity;
    decisions.push(decision);
    return {...options[Number(decision.take)-1],focus:decision.focus,grade:decision.grade};
   },
