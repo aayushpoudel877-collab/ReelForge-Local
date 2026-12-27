@@ -56,7 +56,7 @@ jobs:
           cd demo
           node director/verify.mjs
           mkdir reel-editor
-          echo "console.log('fixture.json')" > reel-editor/whisper.mjs
+          echo "console.log(require('node:path').resolve('fixture.json'))" > reel-editor/whisper.mjs
           echo '[{"text":" Blue sky.","startMs":50,"endMs":1800},{"text":" Sunshine.","startMs":2050,"endMs":3900}]' > reel-editor/fixture.json
           node director/director.mjs --pro
           test -s out/*/final.mp4
