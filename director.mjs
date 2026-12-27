@@ -109,7 +109,7 @@ for(let n=0;n<cuts.length-1;n++){
   const value=dot(c.vec,look)+(hint?1.5*dot(c.vec,hint):0)
     -Math.abs(c.m-target.m)/260-Math.abs(c.l-target.l)/1300
     +Math.min(20,c.e)/500-(chosen.at(-1)?.file===c.file?0.055:0);
-  ranked.push({c,score:value});
+  ranked.push({c,score:value,similarity:dot(c.vec,look)});
  }
  if(!ranked.length)throw Error('Need more unused footage for shot '+(n+1)+' ('+(b-a)/rate+'s). Add longer clips or shorten the reference.');
  ranked.sort((x,y)=>y.score-x.score);
