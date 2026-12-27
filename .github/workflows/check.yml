@@ -11,3 +11,34 @@ jobs:
           persist-credentials: false
       - shell: powershell
         run: ./tests/check.ps1
+  montage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Prepare local models
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          mkdir -p demo/{director,reference,raw,broll,out}
+          cp director-package.json demo/director/package.json
+          cp director.mjs render.mjs demo/director/
+          cd demo/director
+          npm install --no-audit --no-fund
+          node director.mjs --setup
+      - name: Match generated test cards offline and verify export
+        run: |
+          cd demo
+          echo "blue sky" > brief.txt
+          ffmpeg -loglevel error -f lavfi -i color=blue:s=180x320:r=30:d=2 raw/one.mp4
+          ffmpeg -loglevel error -f lavfi -i color=yellow:s=180x320:r=30:d=2 raw/two.mp4
+          ffmpeg -loglevel error -i raw/one.mp4 -i raw/two.mp4 -filter_complex "[0:v][1:v]concat=n=2:v=1:a=0" reference/sample.mp4
+          node director/director.mjs
+          python -c "import glob,json; t=json.load(open(glob.glob('out/*/timeline.json')[0])); assert [r['source'] for r in t]==['raw/one.mp4','raw/two.mp4'], t"
+          ffmpeg -loglevel error -f lavfi -i anullsrc=r=48000:cl=mono -t 3 voiceover.wav
+          node director/render.mjs out/*/timeline.json
