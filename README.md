@@ -2,7 +2,7 @@
 
 [Download ZIP](https://github.com/aayushpoudel877-collab/ReelForge-Local/archive/refs/heads/main.zip) · [Windows source checks](https://github.com/aayushpoudel877-collab/ReelForge-Local/actions)
 
-A Windows x64 setup kit for vertical reels. Cut footage in Shotcut, build motion graphics with Remotion, transcribe audio locally with Whisper medium and optionally generate short silent shots with Wan 2.1. No inference API key. **Preview release** — end-to-end installation and GPU inference still need hardware validation.
+A Windows x64 setup kit for vertical reels. Cut footage in Shotcut, build motion graphics with Remotion, transcribe audio locally with Whisper medium and match a reference reel locally with CLIP. Optional generation tools include Wan and LTX Desktop. **Preview release** — end-to-end installation and GPU inference still need hardware validation.
 
 ## Start here
 
@@ -16,6 +16,21 @@ A Windows x64 setup kit for vertical reels. Cut footage in Shotcut, build motion
 | Add generation | Same OS, modern NVIDIA RTX with BF16, current CUDA 12.8 compatible driver, 12 GB+ VRAM, 32 GB+ RAM, 50 GB free, Python 3.10–3.12 | Above plus isolated Python environment, CUDA PyTorch and Wan 2.1 T2V 1.3B Diffusers weights |
 
 These are planning estimates. Generation can be slow and can exceed available memory. AMD, Intel and CPU-only PCs should choose No. The generator uses the default CUDA device. Wan produces 432 by 768 draft shots, 49 frames at 16 fps. The Remotion test is full HD portrait.
+
+## Optional LTX Desktop
+
+After the core installer verifies its test render, choose **Add LTX Desktop** or **Skip**. You can also double-click **Add-LTX.cmd** later, even from the extracted repository. Wan is independent, so choose No at the Wan prompt if you want only LTX.
+
+The add-on downloads the latest [official Windows x64 installer](https://github.com/Lightricks/LTX-Desktop/releases/latest), checks the GitHub SHA-256 digest and opens the vendor's setup. It can write outside the workspace. Complete first-run sign-in and model selection yourself. Gated weights such as LTX-2.5 require Hugging Face access. Check [hardware support and settings](https://github.com/Lightricks/LTX-Desktop) before large downloads. For local use choose a supported local model and local text encoder, leave cloud enhancement off and avoid API models. Export any generated inserts you want to use into broll. AutoEdit does not invoke LTX or pay for missing shots.
+
+## Make a first cut from a reference
+
+1. In the installed ReelForge workspace, place one example video in **reference**. Use your own footage in **raw** and optional inserts in **broll**. Supply more usable material than the reference duration.
+2. Optionally write a short visual cue per shot in **brief.txt**. Try “Wide shot of a college entrance”, “Close-up of hands writing”, then “Students smiling in a classroom” on separate lines. The last cue carries forward. These guide visual matching, not arbitrary editing commands.
+3. For narration put **voiceover.wav** next to AutoEdit.cmd. Otherwise the montage is silent. Reference and camera audio are excluded.
+4. Double-click **AutoEdit.cmd**. Review **out/cut-…/export-…/reel.mp4**. Individual shots and a **timeline.json** are retained. Drag the timeline onto **ReRender.cmd** after revising shot order, source, inSeconds, frames or brightness. Each render creates a new folder.
+
+Setup downloads [CLIP](https://huggingface.co/Xenova/clip-vit-base-patch32) and tests both text and image inference. Editing runs from the local cache. AutoEdit samples the first 60 seconds of the reference at 10 fps, estimates cuts in 0.5–4 second segments and searches the first two minutes of each source. It ranks candidates by visual similarity, motion, exposure, detail and cues, avoids overlapping intervals and adjusts brightness subtly. It exports center-cropped 1080 × 1920 H.264 at 30 fps. Review faces near the edges, storytelling and cut timing in Shotcut. Complex transitions, dialogue editing, caption styling and music sync require separate work.
 
 ## What setup does
 
@@ -42,4 +57,4 @@ Keep source clips in raw, inserts in broll, sound in music and sfx, reaction cli
 
 The first failed command stops setup. Read the error above the table. For missing winget, install Microsoft App Installer. If a package lacks user scope or needs elevation, have an administrator install the named prerequisite separately. Restart if Windows requests it. Check node, npm, git, ffmpeg and ffprobe in a new terminal and reopen Setup.cmd with the same parent. If an interrupted download or scaffold left partial files, use a fresh parent. Never delete a workspace containing projects to retry setup.
 
-The GitHub workflow parses source and checks required strings. It does not install dependencies, exercise the folder dialog or prove render or inference success.
+GitHub Actions checks Windows source and runs the CLIP montage and re-render on synthetic cards in Linux. It does not exercise the Windows setup UI, LTX installer or GPU inference.
