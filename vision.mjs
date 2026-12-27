@@ -13,6 +13,18 @@ const labels={
 export function client(model,port){
  if(!/^qwen3-vl:((2|4|8|32)b|235b-a22b)-instruct$/.test(model)||!/^\d{4,5}$/.test(port))throw Error('Select a local model in ChooseModel.cmd');
  return async (prompt,images,properties)=>{
+  if(images.length>1){
+   const cols=properties.take?3:properties.note?2:Math.min(images.length,5);
+   const rows=Math.ceil(images.length/cols);
+   const width=/^qwen3-vl:[24]b-/.test(model)?192:320;
+   const input=Buffer.concat(images.map(data=>Buffer.from(data,'base64')));
+   const sheet=execFileSync('ffmpeg',['-v','error','-f','mjpeg','-i','pipe:0','-vf',
+    'scale='+width+':'+width+',tile='+cols+'x'+rows+':padding=2:color=gray','-frames:v','1','-c:v','mjpeg','-q:v','2','-f','image2pipe','pipe:1'],
+    {input,maxBuffer:8388608});
+   if(!sheet.length)throw Error('Empty comparison sheet');
+   prompt='One contact sheet with '+cols+' columns, read left to right then top to bottom. '+images.length+' active cells. '+(properties.take?'First row is the reference. Next rows are the numbered takes. ':properties.note?'Each row is a pair, reference left and render right. ':'')+prompt;
+   images=[sheet.toString('base64')];
+  }
   for(let attempt=0;attempt<2;attempt++){
   const compact=attempt>0||/^qwen3-vl:[24]b-/.test(model);
   const fields=Object.fromEntries(Object.entries(properties).map(([k,s])=>[k,compact&&labels[k]?{...s,enum:labels[k]}:s]));
@@ -41,7 +53,7 @@ export function client(model,port){
 const str={type:'string'},choice=(...values)=>({type:'string',enum:values});
 function image(file,t){
  return execFileSync('ffmpeg',['-nostdin','-v','error','-ss',Math.max(0,t).toFixed(3),'-i',file,
- '-frames:v','1','-vf','scale=384:384:force_original_aspect_ratio=decrease,setsar=1','-c:v','mjpeg','-f','image2pipe','pipe:1']).toString('base64');
+ '-frames:v','1','-vf','scale=384:384:force_original_aspect_ratio=decrease,pad=384:384:(ow-iw)/2:(oh-ih)/2,setsar=1','-c:v','mjpeg','-f','image2pipe','pipe:1']).toString('base64');
 }
 function strip(file,start,len){
  return [0.18,0.5,0.8].map(f=>image(file,(start+f*len)/10));
