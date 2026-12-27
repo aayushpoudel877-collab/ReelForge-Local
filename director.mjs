@@ -68,8 +68,9 @@ function scan(file,limit){
 function frame(file,t){
  return embed(ff('-ss',t.toFixed(3),'-i',file,'-frames:v','1','-vf',crop(224,224),'-pix_fmt','rgb24','-f','rawvideo','pipe:1'));
 }
+const pro=process.argv[2]==='--pro';
 const R=scan(ref,Math.min(60,duration(ref)));
-if(process.argv[2]==='--pro' && fs.existsSync(path.join(root,'voiceover.wav'))){
+if(pro && fs.existsSync(path.join(root,'voiceover.wav'))){
  const voiceDuration=Number(probe(path.join(root,'voiceover.wav')).format.duration);
  if(voiceDuration>R.length/rate+0.1)throw Error('Narration exceeds reference duration. Shorten voiceover.wav or use a longer reference (up to 60s).');
 }
@@ -92,7 +93,7 @@ for(const file of sources){
   pool.push({file,start:i,length:end-i,...rows[k],vec:await frame(file,k/rate)});
  }
 }
-const pro=process.argv[2]==='--pro';
+
 let director;
 if(pro){
  const {client,editor}=await import('./vision.mjs');
