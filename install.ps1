@@ -20,7 +20,7 @@ function Launcher($file,$command){
     @('@echo off','cd /d "%~dp0"',$command,'pause') | Set-Content -Encoding ASCII $file
 }
 try {
-    Write-Host 'Plan: inspect tools > prerequisites > project > official skills > captions > folders and editor > reference editor > optional Wan > verify test render > optional LTX Desktop'
+    Write-Host 'Plan: inspect tools > prerequisites > project > official skills > captions > folders and editor > reference editor > optional Wan > verify test render > choose vision model > optional LTX Desktop'
     if(![Environment]::Is64BitProcess -or $env:PROCESSOR_ARCHITECTURE -ne 'AMD64'){throw 'Use Windows x64 PowerShell.'}
     Add-Type -AssemblyName System.Windows.Forms
     if(!$Parent){
@@ -115,6 +115,10 @@ try {
     RunTool npm.cmd @('install','--no-audit','--no-fund')
     RunTool node @('director.mjs','--setup')
     Set-Location $root
+    Copy-Item "$PSScriptRoot\vision.mjs","$PSScriptRoot\verify.mjs" .\director -Force
+    Copy-Item "$PSScriptRoot\ProEdit.ps1" . -Force
+    Launcher ChooseModel.cmd 'powershell.exe -NoProfile -STA -ExecutionPolicy RemoteSigned -File ".\ProEdit.ps1" -Choose'
+    Launcher ProEdit.cmd 'powershell.exe -NoProfile -STA -ExecutionPolicy RemoteSigned -File ".\ProEdit.ps1"'
     Launcher AutoEdit.cmd 'node director\director.mjs'
     Launcher ReRender.cmd 'if "%~1"=="" (echo Drag timeline.json here) else (node director\render.mjs "%~f1")'
     $report[$step]=if($cached){'already there'}else{'installed'}
@@ -161,6 +165,12 @@ try {
     $report[$step]='installed'
     Set-Location $root
     if(!$EditorOnly){
+        $step='Qwen3-VL'
+        $hadModel=Test-Path vision-runtime\model.txt
+        & "$root\ProEdit.ps1" -Install
+        if(Test-Path vision-runtime\model.txt){
+            $report[$step]=if($hadModel){'already there'}else{'installed'}
+        }
         $step='Optional LTX Desktop'
         & "$root\Add-LTX.ps1" -Offer
     }
