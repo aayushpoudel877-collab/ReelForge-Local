@@ -69,6 +69,10 @@ function frame(file,t){
  return embed(ff('-ss',t.toFixed(3),'-i',file,'-frames:v','1','-vf',crop(224,224),'-pix_fmt','rgb24','-f','rawvideo','pipe:1'));
 }
 const R=scan(ref,Math.min(60,duration(ref)));
+if(process.argv[2]==='--pro' && fs.existsSync(path.join(root,'voiceover.wav'))){
+ const voiceDuration=Number(probe(path.join(root,'voiceover.wav')).format.duration);
+ if(voiceDuration>R.length/rate+0.1)throw Error('Narration exceeds reference duration. Shorten voiceover.wav or use a longer reference (up to 60s).');
+}
 const cuts=[0];
 for(let i=1;i<R.length-4;i++){
  const gap=i-cuts.at(-1);
@@ -78,7 +82,8 @@ cuts.push(R.length);
 const pool=[];
 for(const file of sources){
  console.log('Indexing',path.basename(file));
- const rows=scan(file,Math.min(120,duration(file)));
+ const seconds=duration(file);
+ const rows=scan(file,pro?seconds:Math.min(120,seconds));
  for(let i=0;i+5<=rows.length;i+=10){
   let end=i+1;
   while(end<rows.length && end<i+40 && rows[end].m<56)end++;
@@ -126,6 +131,10 @@ if(director){
  const save=(name,data)=>fs.writeFileSync(path.join(out,name),JSON.stringify(data,null,2));
  save('decisions.json',{model:process.env.REEL_MODEL,direction:director.direction,shots:director.decisions});
  save('narration.json',director.words);
+ if(director.words.length){
+  const {subtitles}=await import('./vision.mjs');
+  fs.writeFileSync(path.join(out,'final.srt'),subtitles(director.words,R.length*100));
+ }
  const before=JSON.stringify(rows);
  const review=await director.review(first,rows);
  save('review.json',review);
@@ -136,5 +145,8 @@ if(director){
   final=render(plan);
  }
  fs.copyFileSync(final,path.join(out,'final.mp4'));
+ if(fs.existsSync(path.join(out,'final.srt'))){
+  execFileSync('ffmpeg',['-nostdin','-n','-v','error','-i','final.mp4','-i','final.srt','-map','0','-map','1:0','-c','copy','-c:s','mov_text','-disposition:s:0','default','-movflags','+faststart','subtitled.mp4'],{cwd:out});
+ }
  console.log('Reviewed cut:',path.join(out,'final.mp4'));
 }
