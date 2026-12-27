@@ -82,3 +82,25 @@ export async function editor({ref,cuts,brief,root,ask}){
    return notes;
   }};
 }
+
+export function subtitles(words,limitMs){
+ const clock=v=>new Date(Math.round(v)).toISOString().slice(11,23).replace('.',',');
+ const cues=[];
+ let line='',start=0,end=0;
+ function flush(){
+  if(line.trim()&&end>start)cues.push([String(cues.length+1),clock(start)+' --> '+clock(end),line.trim()].join('\n'));
+  line='';
+ }
+ for(const w of words){
+  if(w.startMs>=limitMs)break;
+  if(!Number.isFinite(w.startMs)||!Number.isFinite(w.endMs))continue;
+  const piece=w.text.replace(/[\r\n<>]/g,' ');
+  if(line&&(w.startMs-end>420||w.endMs-start>2300||line.length+piece.length>36)&&/^\s/.test(piece))flush();
+  if(!line)start=Math.max(0,w.startMs);
+  line+=piece;
+  end=Math.min(limitMs,w.endMs);
+  if(/[.!?।]$/.test(line.trim()))flush();
+ }
+ flush();
+ return cues.join('\n\n')+'\n';
+}
