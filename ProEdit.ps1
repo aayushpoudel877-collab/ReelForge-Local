@@ -54,10 +54,10 @@ try {
         if($i -lt 0){throw 'Choose a model or skip.'}
         if($free -lt $disk[$i]){throw "Allow $($disk[$i]) GB free for setup."}
         if(($ram+$vram) -lt $minimum[$i]){throw 'Insufficient estimated combined memory. Choose a smaller size.'}
-        $selected="qwen3-vl:$($sizes[$i])b"
+        $selected=if($i -eq 0){'qwen3-vl:235b-a22b-instruct'}else{"qwen3-vl:$($sizes[$i])b-instruct"}
         $Choose=$true
     }
-    if($selected -notmatch '^qwen3-vl:(235|32|8|4|2)b$'){throw 'Invalid model, run ChooseModel.cmd'}
+    if($selected -notmatch '^qwen3-vl:((2|4|8|32)b|235b-a22b)-instruct$'){throw 'Invalid model, run ChooseModel.cmd'}
     if($Install -and !$Choose -and (Test-Path $exe)){Write-Host "Keeping $selected";return}
     [IO.Directory]::CreateDirectory($base) | Out-Null
     if(!(Test-Path $exe)){
