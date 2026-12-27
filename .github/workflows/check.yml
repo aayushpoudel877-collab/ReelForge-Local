@@ -27,7 +27,7 @@ jobs:
           sudo apt-get install -y ffmpeg
           mkdir -p demo/{director,reference,raw,broll,out}
           cp director-package.json demo/director/package.json
-          cp director.mjs render.mjs demo/director/
+          cp vision.mjs director.mjs render.mjs demo/director/
           cd demo/director
           npm install --no-audit --no-fund
           node director.mjs --setup
@@ -42,3 +42,19 @@ jobs:
           python -c "import glob,json; t=json.load(open(glob.glob('out/*/timeline.json')[0])); assert [r['source'] for r in t]==['raw/one.mp4','raw/two.mp4'], t"
           ffmpeg -loglevel error -f lavfi -i anullsrc=r=48000:cl=mono -t 3 voiceover.wav
           node director/render.mjs out/*/timeline.json
+      - name: Exercise real local Qwen vision and review
+        if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, 'vision integration')
+        env:
+          OLLAMA_NO_CLOUD: "1"
+          REEL_MODEL: qwen3-vl:2b
+          REEL_PORT: "11434"
+        run: |
+          curl -fsSL --retry 3 https://github.com/ollama/ollama/releases/latest/download/ollama-linux-amd64.tar.zst | tar --zstd -xf - bin/ollama lib/ollama
+          bin/ollama serve > /tmp/ollama.log 2>&1 &
+          for i in {1..30}; do curl -fsS localhost:11434/api/version && break || sleep 1; done
+          bin/ollama pull "$REEL_MODEL" >/dev/null 2>/tmp/pull.log || { tail -c 500 /tmp/pull.log; exit 1; }
+          cd demo
+          mv voiceover.wav unused.wav
+          node director/director.mjs --pro
+          test -s out/*/final.mp4
+          test -s out/*/review.json
