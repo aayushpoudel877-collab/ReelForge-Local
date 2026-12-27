@@ -60,6 +60,7 @@ jobs:
           echo '[{"text":" Blue sky.","startMs":50,"endMs":1800},{"text":" Sunshine.","startMs":2050,"endMs":3900}]' > reel-editor/fixture.json
           node director/director.mjs --pro
           test -s out/*/final.mp4
+          python -c "import glob,json,pathlib; t=json.loads(next(pathlib.Path('out').glob('*/decisions.json')).with_name('timeline.json').read_text()); assert [r['source'] for r in t]==['raw/one.mp4','raw/two.mp4'],t"
           test -s out/*/review.json
           test -s out/*/final.srt
           ffprobe -v error -show_entries stream=codec_name -of csv=p=0 out/*/subtitled.mp4 | grep mov_text
