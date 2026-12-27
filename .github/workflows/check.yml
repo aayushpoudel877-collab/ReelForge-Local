@@ -27,7 +27,7 @@ jobs:
           sudo apt-get install -y ffmpeg
           mkdir -p demo/{director,reference,raw,broll,out}
           cp director-package.json demo/director/package.json
-          cp vision.mjs director.mjs render.mjs demo/director/
+          cp verify.mjs vision.mjs director.mjs render.mjs demo/director/
           cd demo/director
           npm install --no-audit --no-fund
           node director.mjs --setup
@@ -54,7 +54,12 @@ jobs:
           for i in {1..30}; do curl -fsS localhost:11434/api/version && break || sleep 1; done
           bin/ollama pull "$REEL_MODEL" >/dev/null 2>/tmp/pull.log || { tail -c 500 /tmp/pull.log; exit 1; }
           cd demo
-          mv voiceover.wav unused.wav
+          node director/verify.mjs
+          mkdir reel-editor
+          echo "console.log('fixture.json')" > reel-editor/whisper.mjs
+          echo '[{"text":" Blue sky.","startMs":50,"endMs":1800},{"text":" Sunshine.","startMs":2050,"endMs":3900}]' > reel-editor/fixture.json
           node director/director.mjs --pro
           test -s out/*/final.mp4
           test -s out/*/review.json
+          test -s out/*/final.srt
+          ffprobe -v error -show_entries stream=codec_name -of csv=p=0 out/*/subtitled.mp4 | grep mov_text
