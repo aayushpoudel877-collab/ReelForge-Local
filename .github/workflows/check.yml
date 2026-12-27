@@ -46,7 +46,7 @@ jobs:
         if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, 'vision integration')
         env:
           OLLAMA_NO_CLOUD: "1"
-          REEL_MODEL: qwen3-vl:2b
+          REEL_MODEL: qwen3-vl:2b-instruct
           REEL_PORT: "11434"
         run: |
           curl -fsSL --retry 3 https://github.com/ollama/ollama/releases/latest/download/ollama-linux-amd64.tar.zst | tar --zstd -xf - bin/ollama lib/ollama
