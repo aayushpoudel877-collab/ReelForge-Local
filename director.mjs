@@ -87,28 +87,54 @@ for(const file of sources){
   pool.push({file,start:i,length:end-i,...rows[k],vec:await frame(file,k/rate)});
  }
 }
+const pro=process.argv[2]==='--pro';
+let director;
+if(pro){
+ const {client,editor}=await import('./vision.mjs');
+ director=await editor({ref,cuts,brief,root,ask:client(process.env.REEL_MODEL,process.env.REEL_PORT)});
+}
 const chosen=[];
 for(let n=0;n<cuts.length-1;n++){
  const a=cuts[n],b=cuts[n+1],mid=Math.floor((a+b)/2),target=R[mid];
  const look=await frame(ref,mid/rate),hint=guide[Math.min(n,guide.length-1)];
- let best=null,score=-Infinity;
+ const ranked=[];
  for(const c of pool){
   if(c.length<b-a || chosen.some(x=>x.file===c.file && c.start<x.start+x.len && c.start+b-a>x.start))continue;
   const value=dot(c.vec,look)+(hint?1.5*dot(c.vec,hint):0)
     -Math.abs(c.m-target.m)/260-Math.abs(c.l-target.l)/1300
     +Math.min(20,c.e)/500-(chosen.at(-1)?.file===c.file?0.055:0);
-  if(value>score){score=value;best=c}
+  ranked.push({c,score:value});
  }
- if(!best)throw Error('Need more unused footage for shot '+(n+1)+' ('+(b-a)/rate+'s). Add longer clips or shorten the reference.');
- chosen.push({file:best.file,start:best.start,len:b-a,
+ if(!ranked.length)throw Error('Need more unused footage for shot '+(n+1)+' ('+(b-a)/rate+'s). Add longer clips or shorten the reference.');
+ ranked.sort((x,y)=>y.score-x.score);
+ console.log('Selecting shot',n+1,'of',cuts.length-1);
+ const {c:best,score,focus,grade}=director?await director.pick(n,ranked):ranked[0];
+ chosen.push({focus,grade,file:best.file,start:best.start,len:b-a,
   brightness:Math.max(-0.06,Math.min(0.06,(target.l-best.l)/510)),score});
 }
 const out=fs.mkdtempSync(path.join(root,'out','cut-'));
 const plan=path.join(out,'timeline.json');
-fs.writeFileSync(plan,JSON.stringify(chosen.map(c=>({
+const rows=chosen.map(c=>({focus:c.focus,grade:c.grade,
  source:path.relative(root,c.file),inSeconds:c.start/rate,frames:c.len*3,
  brightness:+c.brightness.toFixed(4),matchScore:+c.score.toFixed(4)
-})),null,2));
+}));
+fs.writeFileSync(plan,JSON.stringify(rows,null,2));
 console.log('Edit plan:',plan);
 const {render}=await import('./render.mjs');
-render(plan);
+const first=render(plan);
+if(director){
+ const save=(name,data)=>fs.writeFileSync(path.join(out,name),JSON.stringify(data,null,2));
+ save('decisions.json',{model:process.env.REEL_MODEL,direction:director.direction,shots:director.decisions});
+ save('narration.json',director.words);
+ const before=JSON.stringify(rows);
+ const review=await director.review(first,rows);
+ save('review.json',review);
+ let final=first;
+ if(before!==JSON.stringify(rows)){
+  save('draft.json',JSON.parse(before));
+  save('timeline.json',rows);
+  final=render(plan);
+ }
+ fs.copyFileSync(final,path.join(out,'final.mp4'));
+ console.log('Reviewed cut:',path.join(out,'final.mp4'));
+}
