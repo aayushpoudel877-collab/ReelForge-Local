@@ -38,3 +38,5 @@ button:focus-visible,.clip:focus-visible{outline:2px solid var(--mint)}
 #snap.on{background:#183f36}
 #stage{background:#0b0d10}
 @media(max-width:1150px){.tools button{padding-inline:6px}#zoom{width:75px}header strong{margin-right:0}}
+
+canvas{cursor:move;touch-action:none}.tools{overflow-y:hidden}.tools button{flex-shrink:0}

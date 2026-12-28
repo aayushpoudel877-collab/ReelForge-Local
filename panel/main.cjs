@@ -3,7 +3,7 @@ const path=require('node:path'),fs=require('node:fs');
 const root=path.dirname(__dirname),src=path.join(__dirname,'source'),out=path.join(root,'out');
 const smoke=process.argv.includes('--check-panel');
 app.setPath('userData',path.join(__dirname,'profile'));
-app.disableHardwareAcceleration();
+if(smoke||process.argv.includes('--check-timeline'))app.disableHardwareAcceleration();
 let win, timeline, loading;
 const checkTimeline=process.argv.includes('--check-timeline');
 const isTimeline=e=>{if(e.sender!==timeline?.webContents)throw Error('Unexpected timeline')};
@@ -17,10 +17,10 @@ ipcMain.handle('save',async(e,ext)=>{
  if(!['mp4','srt','framecut'].includes(ext))throw Error('Invalid format');
  return (await dialog.showSaveDialog(timeline,{defaultPath:path.join(out,'Untitled.'+ext),filters:[{name:ext,extensions:[ext]}]})).filePath
 });
-ipcMain.on('show-panel',(e,page)=>{
+ipcMain.on('show-panel',async(e,page)=>{
  isTimeline(e);
  if(!win||win.isDestroyed())createPanel(page);
- else {win.show();win.focus()}
+ else {win.show();win.focus();if(!win.webContents.getURL().endsWith('/'+page+'.html')&&(await dialog.showMessageBox(win,{message:'Switch editors? Unsaved panel work will be lost.',buttons:['Stay','Switch'],defaultId:0,cancelId:0})).response===1)await open(page)}
 });
 ipcMain.handle('timeline',async(e,file)=>{
  valid(e.sender);
@@ -71,6 +71,7 @@ async function createPanel(page){
  win.webContents.session.webRequest.onBeforeRequest((details,cb)=>cb({cancel:! /^(file|data|blob|devtools):/.test(details.url)}));
  win.removeMenu();
  if(smoke){
+  setTimeout(()=>app.exit(3),90000);
   win.webContents.on('console-message',(e,...args)=>console.log(...args));
   for(const page of ['reel','auto']){
    await open(page);

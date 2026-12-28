@@ -76,23 +76,21 @@ function draw(){
   for(const c of [...p.clips].sort((a,b)=>b.lane-a.lane)){
     if(!active(c)||c.type==='audio')continue
     ctx.save()
+    ctx.globalAlpha=opacity(c)*c.opacity/100
+    const transitionFilter=effects.transition(ctx,c,time-c.start,w,h)
     ctx.translate(w*c.x/100,h*c.y/100)
     ctx.rotate(c.rotation*Math.PI/180)
     const scale=c.scale/100*(1+c.motion/100*((time-c.start)/c.length))
     ctx.scale(c.flip?-scale:scale,scale)
-    ctx.globalAlpha=opacity(c)*c.opacity/100
     if(c.type==='text'){
-      ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=c.color
-      ctx.font='bold '+Math.round(h*.075)+'px "CP-poppins", "Nirmala UI", sans-serif'
-      ctx.shadowColor='#000';ctx.shadowBlur=h*.012
-      const lines=c.name.split('\n')
-      lines.forEach((line,i)=>ctx.fillText(line,0,(i-(lines.length-1)/2)*h*.095,w*.94))
+      ctx.filter=transitionFilter.trim()||'none'
+      effects.title(ctx,c,time-c.start,w,h)
     }else{
       const m=source(c),mw=m.videoWidth||m.naturalWidth,mh=m.videoHeight||m.naturalHeight
       if(mw&&mh&&(m.readyState===undefined||m.readyState>=2)){
         const factor=(c.cover?Math.max:Math.min)(w/mw,h/mh)
-        ctx.filter='brightness('+c.brightness+'%) contrast('+c.contrast+'%) saturate('+c.saturation+'%) hue-rotate('+c.hue+'deg) blur('+c.blur*h/1080+'px)'
-        ctx.drawImage(m,-mw*factor/2,-mh*factor/2,mw*factor,mh*factor)
+        ctx.filter=transitionFilter+'brightness('+c.brightness+'%) contrast('+c.contrast+'%) saturate('+c.saturation+'%) hue-rotate('+c.hue+'deg) blur('+c.blur*h/1080+'px)'
+        ctx.drawImage(c.keyed?effects.keyed(c,m,mw,mh):m,-mw*factor/2,-mh*factor/2,mw*factor,mh*factor)
       }
     }
     ctx.restore()
@@ -151,6 +149,40 @@ function split(){
   const right={...c,id:id(),start:time,length:end(c)-time,from:c.from+(time-c.start)*c.speed}
   c.length=time-c.start;p.clips.push(right);selected=right.id;refresh()
 }
+function ripple(){
+ const c=current()
+ if(!c)return
+ remember()
+ p.clips=p.clips.filter(item=>item!==c)
+ for(const item of p.clips)if(item.lane===c.lane&&item.start>=end(c)-.00001)item.start=Math.max(0,item.start-c.length)
+ time=c.start;selected=null;refresh()
+}
+canvas.title='Drag the selected visual clip to reposition it. Use the wheel to scale.'
+canvas.onpointerdown=e=>{
+ const c=current()
+ if(!c||c.type==='audio'||!active(c)||e.button!==0)return
+ stop()
+ const bounds=canvas.getBoundingClientRect(),x=c.x,y=c.y
+ let changed=false
+ canvas.setPointerCapture(e.pointerId)
+ canvas.onpointermove=ev=>{
+  if(!changed){remember();changed=true}
+  c.x=clamp(x+100*(ev.clientX-e.clientX)/bounds.width,-200,300)
+  c.y=clamp(y+100*(ev.clientY-e.clientY)/bounds.height,-200,300)
+  if(snap&&!ev.altKey){
+   if(Math.abs(c.x-50)<1)c.x=50
+   if(Math.abs(c.y-50)<1)c.y=50
+  }
+  draw()
+ }
+ canvas.onlostpointercapture=()=>{canvas.onpointermove=null;if(changed)refresh()}
+}
+canvas.addEventListener('wheel',e=>{
+ const c=current()
+ if(!c||c.type==='audio'||!active(c))return
+ e.preventDefault();remember()
+ c.scale=clamp(c.scale+(e.deltaY>0?-5:5),1,1000);refresh()
+},{passive:false})
 function remove(){
   if(!current())return
   remember();p.clips=p.clips.filter(c=>c.id!==selected);selected=null;refresh()
@@ -264,7 +296,7 @@ function inspect(){
   box.append(el('h3',c.name))
   function field(key,label,min,max){
     const row=el('label',label),n=el(key==='name'?'textarea':'input')
-    if(key!=='name')n.type=typeof c[key]==='boolean'?'checkbox':key==='color'?'color':'number'
+    if(key!=='name')n.type=typeof c[key]==='boolean'?'checkbox':/color$/i.test(key)?'color':'number'
     if(n.type==='number'){n.min=min;n.max=max;n.step=.01;n.value=Number(c[key].toFixed(4))}
     else if(n.type==='checkbox')n.checked=c[key]
     else n.value=c[key]
@@ -276,7 +308,24 @@ function inspect(){
     }
     row.append(n);box.append(row)
   }
-  if(c.type==='text'){field('name','Title');field('color','Colour')}
+  function option(key,label,values){
+    const row=el('label',label),menu=el('select')
+    for(const val of values)menu.add(new Option(val,val))
+    menu.value=c[key]||values[0]
+    menu.onchange=()=>{remember();c[key]=menu.value;refresh()}
+    row.append(menu);box.append(row)
+  }
+  function defaults(values){for(const [key,value] of Object.entries(values))if(c[key]===undefined)c[key]=value}
+  if(c.type==='text'){
+   defaults({fontSize:7.5,bold:true,plate:false,plateColor:'#14151a',outline:0,strokeColor:'#000000',glow:false,shadow:true,animationTime:.6})
+   field('name','Title');field('color','Colour')
+   option('font','Font',['CP-poppins','Segoe UI','Arial','Georgia','Impact','Nirmala UI','Consolas'])
+   field('fontSize','Size %',1,35);field('bold','Bold')
+   option('animation','Animation',['None','Typewriter','Pop','Bounce','Float','Pulse'])
+   field('animationTime','Intro (s)',.05,10)
+   field('outline','Outline %',0,35);field('strokeColor','Stroke')
+   field('shadow','Shadow');field('glow','Glow');field('plate','Backdrop');field('plateColor','Backdrop colour')
+  }
   field('start','Start (s)',0,86400)
   field('length','Duration (s)',step(),['video','audio'].includes(c.type)?(c.duration-c.from)/c.speed:86400)
   field('fade','Fade in/out (s)',0,c.length/2)
@@ -294,6 +343,30 @@ function inspect(){
   }
   if(['video','audio'].includes(c.type))field('speed','Speed ×',.25,4)
   if(c.type==='audio')return
+  defaults({transitionTime:.45})
+  box.append(el('h3','Transitions'))
+  option('enter','In',effects.modes);option('exit','Out',effects.modes)
+  field('transitionTime','Time (s)',.05,5)
+  if(c.type!=='text'){
+   defaults({keyed:false,keyColor:'#00ff00',tolerance:45,softness:30,spill:60})
+   box.append(el('h3','Remove background'))
+   field('keyed','Chroma key')
+   if(c.keyed){
+    field('keyColor','Key colour');field('tolerance','Tolerance',0,160);field('softness','Soft edge',0,100);field('spill','Despill %',0,100)
+   }
+   for(const who of ['person','subject']){
+    const button=el('button',who==='person'?'Keep person':'Keep main subject','wide')
+    button.onclick=()=>busy('Removing background · first use downloads local models',async()=>{
+      const a=await api.cutout(c.path,who)
+      if(a.duration<=c.from)throw Error('The cutout does not cover this trim')
+      remember();addBin(a);Object.assign(c,{path:a.path,name:a.name,audio:a.audio,duration:a.duration,keyed:false})
+      if(a.type==='video')c.length=Math.min(c.length,(c.duration-c.from)/c.speed)
+      players.get(c.id)?.pause?.();players.delete(c.id);refresh()
+    })
+    box.append(button)
+   }
+   box.append(el('p','Put a new background on Video and the cutout on Overlay.'))
+  }
   box.append(el('h3','Transform'))
   field('x','X %',-200,300);field('y','Y %',-200,300);field('scale','Scale %',1,1000);field('motion','End zoom %',-95,500)
   field('rotation','Rotation °',-360,360);field('opacity','Opacity %',0,100);field('flip','Mirror')
@@ -315,7 +388,7 @@ function inspect(){
   field('hue','Hue °',-180,180);field('blur','Blur',0,50)
 }
 function refresh(){
-  for(const [key,m] of players)if(!p.clips.some(c=>c.id===key)){m.pause?.();players.delete(key)}
+  for(const [key,m] of players)if(!p.clips.some(c=>c.id===key&&bin.get(c.path)?.url===m.src)){m.pause?.();players.delete(key)}
   for(const k of ['ratio','quality','fps','cy','cs','preset'])$(k).value=p[k]
   const [w,h]=dimensions()
   if(canvas.width!==w||canvas.height!==h){canvas.width=layer.width=w;canvas.height=layer.height=h}
@@ -402,7 +475,7 @@ const actions={
   import:async()=>{for(const a of await api.pick())addBin(a)},
   mediaTab:()=>tab(false),captionsTab:()=>tab(true),play,prev:()=>{stop();seek(time-step())},next:()=>{stop();seek(time+step())},
   title:()=>append({type:'text',name:'Your title',duration:3,audio:false},0,time),
-  split,del:remove,undo:()=>historyMove(undo,redo),redo:()=>historyMove(redo,undo),
+  split,ripple,del:remove,undo:()=>historyMove(undo,redo),redo:()=>historyMove(redo,undo),
   dup:()=>{const c=current();if(c){remember();const copy={...c,id:id(),start:end(c)};p.clips.push(copy);selected=copy.id;time=copy.start;refresh()}},
   gap:()=>{remember();let t=0;for(const c of p.clips.filter(c=>c.lane===(current()?.lane??2)).sort((a,b)=>a.start-b.start)){c.start=t;t=end(c)}refresh()},
   save:async()=>{stop();if(await api.write('framecut',JSON.stringify({...p,paths:[...bin.keys()]}))){dirty=false;refresh()}},
@@ -435,7 +508,7 @@ async function init(){
   $('zoom').oninput=()=>{timeline();seek(time)}
   window.onkeydown=e=>{
     if($('busy').open||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return
-    const f=({Space:play,KeyS:e.ctrlKey?actions.save:split,Delete:remove,ArrowLeft:actions.prev,ArrowRight:actions.next,KeyZ:e.ctrlKey?actions.undo:null,KeyY:e.ctrlKey?actions.redo:null})[e.code]
+    const f=({Space:play,KeyS:e.ctrlKey?actions.save:split,Delete:e.shiftKey?ripple:remove,ArrowLeft:actions.prev,ArrowRight:actions.next,KeyZ:e.ctrlKey?actions.undo:null,KeyY:e.ctrlKey?actions.redo:null})[e.code]
     if(f){e.preventDefault();f()}
   }
   await Render.loadFonts();refresh()
@@ -450,9 +523,18 @@ async function init(){
     const a=await api.sample()
     importCut({asset:a,seconds:[.5,.5]})
     if(p.clips.length!==2||p.clips[1].from!==.5)throw Error('Shot import failed')
+    ripple();if(p.clips.length!==1||p.clips[0].start!==0)throw Error('Ripple failed')
+    actions.undo()
     actions.undo();if(p.clips.length)throw Error('Undo failed')
     append(a);seek(.5);split()
     if(p.clips.length!==2)throw Error('Split failed')
+    const px=new Uint8ClampedArray([0,255,0,255,255,0,0,255])
+    effects.keyPixels(px,'#00ff00',35,10,.4)
+    if(px[3]!==0||px[7]!==255)throw Error('Chroma key failed')
+    p.clips[1].enter='Wipe'
+    actions.title()
+    Object.assign(current(),{animation:'Pop',plate:true,outline:4,glow:true,length:.4})
+    refresh()
     setWords([{s:0,e:.85,t:'नमस्ते'}])
     const segments=await api.speech(p.clips,total(),'auto','script')
     if(!Array.isArray(segments))throw Error('Voice analysis failed')

@@ -35,6 +35,12 @@ async function save(ext){
 }
 contextBridge.exposeInMainWorld('studio',{
   verify,
+  async cutout(file,who){
+    if(!allowed.has(file))throw Error('Select imported media')
+    const asset=await inspect(file)
+    const output=await require('./cutout.cjs')({asset,who,ff,uv:config.uv,root})
+    return inspect(output)
+  },
   async strip(file,type,duration){
     if(!allowed.has(file)||!Number.isFinite(duration)||duration<=0)throw Error('Unknown asset')
     const target=path.join(temp,require('node:crypto').randomUUID()+'.png')
