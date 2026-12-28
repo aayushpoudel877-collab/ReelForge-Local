@@ -114,13 +114,13 @@ async function verifyPhotos(){
  if(!await savePhoto())throw Error('PNG export failed')
  const rgb=ctx.getImageData(Math.floor(canvas.width*.745),Math.floor(canvas.height*.5),1,1).data
  if(rgb[0]<170||rgb[1]<170||rgb[2]>90){
-  for(const c of p.clips.slice(count)){
+  let detail='';for(const c of p.clips.slice(count)){
    const probe=el('canvas');probe.width=probe.height=1
    const g=probe.getContext('2d'),m=source(c)
    g.drawImage(m,Math.floor(m.naturalWidth/2),Math.floor(m.naturalHeight/2),1,1,0,0,1,1)
-   console.log('Element test '+JSON.stringify([c,m.naturalWidth,m.naturalHeight,Array.from(g.getImageData(0,0,1,1).data),time,canvas.width,canvas.height]))
+   detail+=JSON.stringify([c.lane,c.x,c.y,c.scale,m.naturalWidth,m.naturalHeight,Array.from(g.getImageData(0,0,1,1).data),time,canvas.width,canvas.height])
   }
-  throw Error('Element placement failed '+rgb)
+  throw Error('Element placement failed '+rgb+detail)
  }
  actions.undo()
  if(p.clips.length!==count)throw Error('Photo undo failed')

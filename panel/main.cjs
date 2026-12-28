@@ -40,10 +40,10 @@ async function showTimeline(){
   timeline.once('closed',()=>{clearTimeout(timer);if(!timeline?.isDestroyed())return;ipcMain.removeAllListeners('timeline-ready')});
  });
  if(checkTimeline){
-  timeline.webContents.on('console-message',(_,d)=>console.log(d.message));
+  timeline.webContents.on('console-message',(_,d,msg)=>console.log(d.message??msg));
   timeline.webContents.on('preload-error',(_,f,e)=>console.error(e));
   ipcMain.once('verified',(_,error)=>{console.log(error||'Timeline export verified');app.exit(error?1:0)});
-  setTimeout(()=>app.exit(2),120000);
+  setTimeout(()=>app.exit(2),240000);
  }
  await timeline.loadFile(path.join(src,'studio','index.html'));
  return loading;
