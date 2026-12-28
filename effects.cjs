@@ -1,11 +1,11 @@
 const fs=require('node:fs'),path=require('node:path'),{execFileSync:run}=require('node:child_process');
-const terms={whoosh:'short whoosh',pop:'UI pop',click:'button click',impact:'soft thud'};
+const terms={whoosh:'short whoosh',pop:'UI pop',click:'button click',impact:'short thud'};
 const match={whoosh:/whoosh|woosh|swoosh|swish/i,pop:/\bpop\b|bubble/i,click:/click/i,impact:/thud|thump/i};
 const max={whoosh:1.25,pop:.55,click:.36,impact:.85};
 function eligible(x,k){
  const title=String(x.title||'').replace(/[_-]/g,' ');
  const tags=(x.tags||[]).map(t=>t.name).join(' ');
- return x.source==='freesound' && x.license==='cc0' &&
+ return (!x.duration||Number(x.duration)<1950) && x.source==='freesound' && x.license==='cc0' &&
  /^https?:\/\/creativecommons\.org\/publicdomain\/zero\/1\.0\//i.test(x.license_url) &&
  /^https:\/\/(?:cdn\.|www\.)?freesound\.org\/(?:data\/)?(?:previews|sounds)\/[\w./-]+\.(mp3|ogg|wav)$/i.test(x.url) &&
  (!x.category || ['sound_effect','sound_effects','sfx'].includes(x.category)) &&
@@ -44,8 +44,7 @@ async function refresh(dir,request=get){
   try{
    const url='https://api.openverse.org/v1/audio/?'+new URLSearchParams({q,license:'cc0',source:'freesound',page_size:'20'});
    const {results}=JSON.parse(await request(url,2000000));
-   const shortlist=results.filter(x=>eligible(x,k)).slice(0,4);
-   if(process.env.GITHUB_ACTIONS && !shortlist.length)console.log(k,results.slice(0,2).map(x=>[x.category,x.url,x.license_url,x.title]));
+   const shortlist=results.filter(x=>eligible(x,k)).sort((a,b)=>Math.abs(a.duration-1000*max[k]*.55)-Math.abs(b.duration-1000*max[k]*.55)).slice(0,4);
    let ok=false;
    for(const x of shortlist){
     try{

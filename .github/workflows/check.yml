@@ -54,7 +54,7 @@ jobs:
           ffmpeg -loglevel error -f lavfi -i anullsrc=r=48000:cl=mono -t 3 voiceover.wav
           python -c "import glob,json; p=glob.glob('out/*/timeline.json')[0]; t=json.load(open(p)); t[1]['effect']='impact'; json.dump(t,open(p,'w'))"
           node director/render.mjs out/*/timeline.json
-          python -c "import glob,json; assert any(json.load(open(p)) for p in glob.glob('out/*/export-*/effects.json'))"
+          node ../tests/mix.cjs
       - name: Exercise real local Qwen vision and review
         if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, 'vision integration')
         env:
