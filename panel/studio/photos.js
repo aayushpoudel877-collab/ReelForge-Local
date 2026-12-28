@@ -113,7 +113,15 @@ async function verifyPhotos(){
  if(p.clips.length!==count+3||current().lane!==6)throw Error('Incorrect photo layers')
  if(!await savePhoto())throw Error('PNG export failed')
  const rgb=ctx.getImageData(Math.floor(canvas.width*.745),Math.floor(canvas.height*.5),1,1).data
- if(rgb[0]<170||rgb[1]<170||rgb[2]>90)throw Error('Element placement failed '+rgb)
+ if(rgb[0]<170||rgb[1]<170||rgb[2]>90){
+  for(const c of p.clips.slice(count)){
+   const probe=el('canvas');probe.width=probe.height=1
+   const g=probe.getContext('2d'),m=source(c)
+   g.drawImage(m,Math.floor(m.naturalWidth/2),Math.floor(m.naturalHeight/2),1,1,0,0,1,1)
+   console.log('Element test '+JSON.stringify([c,m.naturalWidth,m.naturalHeight,Array.from(g.getImageData(0,0,1,1).data),time,canvas.width,canvas.height]))
+  }
+  throw Error('Element placement failed '+rgb)
+ }
  actions.undo()
  if(p.clips.length!==count)throw Error('Photo undo failed')
  console.log('Verified photo layers, placement, PNG and undo')
