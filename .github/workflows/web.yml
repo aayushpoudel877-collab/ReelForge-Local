@@ -26,6 +26,9 @@ jobs:
           ffprobe -v error -show_entries stream=codec_type -of csv=p=0 test.mp4 | grep audio
           ffmpeg -v error -xerror -i test.mp4 -f null -
           test -s test.png
+          node web/render.mjs test.rfzip cloud.mp4
+          ffmpeg -v error -xerror -i cloud.mp4 -f null -
+          python -c "import json; [compile(c['source'],'colab','exec') for c in json.load(open('ReelForge.ipynb'))['cells'] if c['cell_type']=='code']"
       - uses: actions/upload-artifact@v4
         with:
           name: ReelForge-Web

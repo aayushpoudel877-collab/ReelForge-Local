@@ -1,5 +1,17 @@
 # ReelForge Local
 
+## Browser studio
+
+[Open the optional Google Colab notebook](https://colab.research.google.com/github/aayushpoudel877-collab/ReelForge-Local/blob/main/ReelForge.ipynb) · [Deploy your own copy](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Faayushpoudel877-collab%2FReelForge-Local)
+
+Use recent desktop Chrome or Edge. Import browser-compatible clips and click a thumbnail to append. Auto montage uses bin order. Match pacing detects visual cuts in a reference. The notebook's CLIP mode also selects shots by similarity and prompt. Generated effects on Audio 2 are editable. Drag images to Overlay and use the Inspector for transforms, keying and animation. Match photo uses flat backgrounds or manually paired rectangles in the browser. For complex subjects, run the Colab cutout task and import its PNG.
+
+Save project exports a portable **.rfzip** including all bin media. Treat it as private and open only trusted projects. Browser archives and desktop .framecut files are different. Reloading clears unsaved work. Use MP4 with H.264 and AAC inputs. Check audio before publishing, since browser codec support varies. Chrome may encode VP9 or Opus inside MP4 when AVC or AAC encoding is unavailable. Preview and export use device memory. Start with short 720p reels.
+
+For heavier work, open Colab from Media. Run setup and only the section you need. Upload your WAV to get word captions, then import SRT. Upload reference and raw footage for an editable automatic project. Upload a trusted browser project for cloud rendering. No model server runs on Vercel. Only files you explicitly upload in Colab go there. Free sessions can end early. Notebook tasks require downloads and manual file transfer. Windows-only tools include the full template panel, Qwen review, Wan generation, Remotion and video subject masks.
+
+Build from the repository root with Node 22, npm and curl. Run `npm install --prefix web --ignore-scripts` followed by `node web/build.mjs`. Serve dist over HTTPS or localhost. The build fetches the same pinned caption panel as Windows setup. Vercel uses the root vercel.json.
+
 [Download ZIP](https://github.com/aayushpoudel877-collab/ReelForge-Local/archive/refs/heads/main.zip) · [Windows source checks](https://github.com/aayushpoudel877-collab/ReelForge-Local/actions)
 
 A Windows x64 setup kit for vertical reels. Cut footage in the integrated timeline, build motion graphics with Remotion, transcribe audio locally with Whisper medium and edit from a reference and a written brief using CLIP and Qwen3-VL. Wan is available for optional generation. **Preview release** — end-to-end installation and GPU inference still need hardware validation.
