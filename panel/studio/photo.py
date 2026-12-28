@@ -21,7 +21,7 @@ def save(name, pixels):
 def transfer(src, ref, sm, rm, weight):
     # Estimate colour using only pixels in each region. Limit contrast amplification.
     if not weight or not sm.any() or not rm.any():
-        return src
+        return src.copy()
     a = cv.cvtColor(src,cv.COLOR_RGB2LAB)
     b = cv.cvtColor(ref,cv.COLOR_RGB2LAB)
     x,y = cv.meanStdDev(a,mask=sm),cv.meanStdDev(b,mask=rm)
