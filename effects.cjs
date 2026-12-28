@@ -45,6 +45,7 @@ async function refresh(dir,request=get){
    const url='https://api.openverse.org/v1/audio/?'+new URLSearchParams({q,license:'cc0',source:'freesound',page_size:'20'});
    const {results}=JSON.parse(await request(url,2000000));
    const shortlist=results.filter(x=>eligible(x,k)).slice(0,4);
+   if(process.env.GITHUB_ACTIONS && !shortlist.length)console.log(k,results.slice(0,2).map(x=>[x.category,x.url,x.license_url,x.title]));
    let ok=false;
    for(const x of shortlist){
     try{

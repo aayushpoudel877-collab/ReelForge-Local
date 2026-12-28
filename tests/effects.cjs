@@ -2,7 +2,14 @@ const fx=require('../effects.cjs'),assert=require('node:assert/strict'),{execFil
 const x={title:'soft thud',source:'freesound',license:'cc0',license_url:'https://creativecommons.org/publicdomain/zero/1.0/',url:'https://cdn.freesound.org/previews/0/0-hq.mp3'};
 assert.ok(fx.eligible(x,'impact'));
 for(const patch of [{license:'by'},{title:'music thud'},{url:'https://example.org/test.wav'},{title:'radio'}])assert.ok(!fx.eligible({...x,...patch},'impact'));
-const noise=v=>run('ffmpeg',['-v','error','-f','lavfi','-i','anoisesrc=d=0.3:r=48000:seed=42:a='+v,'-af','afade=t=out:st=0:d=0.28','-f','wav','pipe:1']);
+const noise=v=>{
+ const wav=run('ffmpeg',['-v','error','-f','lavfi','-i','anoisesrc=d=0.3:r=48000:seed=42:a='+v,'-af','afade=t=out:st=0:d=0.28','-f','wav','pipe:1']);
+ // A piped WAV has placeholder chunk lengths. Finalize them for strict decoding.
+ wav.writeUInt32LE(wav.length-8,4);
+ const at=wav.indexOf('data')+4;
+ wav.writeUInt32LE(wav.length-at-4,at);
+ return wav;
+};
 assert.ok(!fx.inspect(noise(0),'impact'));
 const bytes=noise(.5);
 (async()=>{
