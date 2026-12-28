@@ -2,13 +2,13 @@
 
 [Download ZIP](https://github.com/aayushpoudel877-collab/ReelForge-Local/archive/refs/heads/main.zip) · [Windows source checks](https://github.com/aayushpoudel877-collab/ReelForge-Local/actions)
 
-A Windows x64 setup kit for vertical reels. Cut footage in Shotcut, build motion graphics with Remotion, transcribe audio locally with Whisper medium and edit from a reference and a written brief using CLIP and Qwen3-VL. Optional generation tools include Wan and LTX Desktop. **Preview release** — end-to-end installation and GPU inference still need hardware validation.
+A Windows x64 setup kit for vertical reels. Cut footage in Shotcut, build motion graphics with Remotion, transcribe audio locally with Whisper medium and edit from a reference and a written brief using CLIP and Qwen3-VL. Wan is available for optional generation. **Preview release** — end-to-end installation and GPU inference still need hardware validation.
 
 ## Start here
 
 1. Download the ZIP on the target PC and extract all files together. Alternatively clone this repo. Review the scripts before running. If Windows marks the downloaded scripts as unsigned and blocks them, use a reviewed Git clone or contact your administrator.
 2. Double-click **Setup.cmd** as a standard user. Pick a short local parent path like D:\Video. Setup creates D:\Video\ReelForge. Keep this folder private and separate from the source repository.
-3. Choose whether to install Wan. For reference editing alone, select **No**. After the test render, choose a Qwen3-VL model for **ProEdit**. LTX Desktop is offered independently afterward. Nothing is edited during setup.
+3. Choose whether to install Wan. For reference editing alone, select **No**. After the test render, choose a Qwen3-VL model for **ProEdit**. Nothing is edited during setup.
 4. Upgrading an earlier installation? Extract the new ZIP separately and select the same parent in Setup.cmd. Keep the managed ReelForge folder in place. Existing model choices are retained. Use **ChooseModel.cmd** to switch models.
 
 | Choice | Suggested machine | Setup downloads |
@@ -36,7 +36,7 @@ Add **voiceover.wav** in the workspace if needed. Double-click **ProEdit.cmd**. 
 | Review | Qwen compares reference and output midpoints and can request one reframing pass. The original export stays on disk. |
 | Revise | Read decisions.json and review.json. Change timeline.json and drag it onto ReRender.cmd to export a new cut. Focus accepts left, center, right or fit. Grade accepts natural, muted, soft or punchy. |
 
-ProEdit uses the first 60 seconds of the reference, estimates hard cuts at 10 fps and splits long holds at four seconds. It scans beyond the fast editor's two-minute source limit. Use trimmed clips for long shoots. Frame sampling can miss short gestures and subtle cuts. The review is a framing check, not a review of every frame or the final audio. This workflow creates narrated montages. Dialogue assembly, motion graphics, transitions and final sound design remain manual. LTX is a separate generation tool.
+ProEdit uses the first 60 seconds of the reference, estimates hard cuts at 10 fps and splits long holds at four seconds. It scans beyond the fast editor's two-minute source limit. Use trimmed clips for long shoots. Frame sampling can miss short gestures and subtle cuts. The review is a framing check, not a review of every frame or the final audio. This workflow creates narrated montages. Dialogue assembly, motion graphics, transitions and final sound design remain manual.
 
 ### Which model should I choose?
 
@@ -52,11 +52,17 @@ Setup estimates a fit from NVIDIA memory, RAM and available disk. It favors GPU 
 
 The [portable Ollama runtime](https://docs.ollama.com/windows) and temporary archive need extra storage. Setup verifies the GitHub release digest, pulls the chosen model and checks that it identifies a blue test card before saving the choice. The launcher runs a separate loopback service with cloud features disabled. Models stay under vision-runtime/models. Switching retains existing weights. The editor stops on model errors instead of silently using a smaller model or an online service. For the faster CLIP-only path use AutoEdit.cmd.
 
-## Optional LTX Desktop
+## Reel Editor and feedback
 
-After the core installer verifies its test render, choose **Add LTX Desktop** or **Skip**. You can also double-click **Add-LTX.cmd** later, even from the extracted repository. Wan is independent, so choose No at the Wan prompt if you want only LTX.
+Setup installs the [Caption Panel 1.5.0 source](https://github.com/aayushpoudel877-collab/caption-panel/tree/368f08ef41013ea4f7ed193dc1e4e8ea9d6a6092) at a fixed revision and adapts its Reel Editor and Auto Edit for standalone Windows use. No Adobe installation is needed for these two pages. Run Setup.cmd again with your existing parent folder to update. Setup does not uninstall other desktop applications or remove old files.
 
-The add-on downloads the latest [official Windows x64 installer](https://github.com/Lightricks/LTX-Desktop/releases/latest), checks the GitHub SHA-256 digest and opens the vendor's setup. It can write outside the workspace. Complete first-run sign-in and model selection yourself. Gated weights such as LTX-2.5 require Hugging Face access. Check [hardware support and settings](https://github.com/Lightricks/LTX-Desktop) before large downloads. For local use choose a supported local model and local text encoder, leave cloud enhancement off and avoid API models. Export any generated inserts you want to use into broll. AutoEdit does not invoke LTX or pay for missing shots.
+1. Open **ReelEditor.cmd**. Add raw talking footage or use **Import a previous cut** to select a narrated ProEdit export. Provide a transcript or transcribe locally. Python dependencies and models download on first use through uv.
+2. Choose a style or use Reference to analyze an example. Add your pictures, logo and contact details, then plan the edit.
+3. In Feedback try “captions bigger, music sano gara, cuts faster, at 0:12 no icon”. Check interpretations, correct unknown phrases, preview the changes and undo if necessary. Mark a good edit with **I like this reel**. Learning is local to this editor profile. You can disable it or clear it in Feedback.
+4. **Re-edit and export** creates another version in out, keeping previous versions for comparison. Look for Finished video.mp4 and layers.json. The layer list describes rendered assets, timing and audio. It is not an Adobe project or the ProEdit timeline.
+5. Open **Templates.cmd** for the panel's Auto Edit templates, image and clip montage, optional song and beat-based editing.
+
+These controls are separate from the Qwen and CLIP command-line editors. Feedback changes the Reel Editor plan, not Qwen model weights. The Adobe host's live timeline functions and other extension tabs are outside this standalone adaptation.
 
 ## Make a first cut from a reference
 
@@ -92,4 +98,4 @@ Keep source clips in raw, inserts in broll, sound in music and sfx, reaction cli
 
 The first failed command stops setup. Read the error above the table. For missing winget, install Microsoft App Installer. If a package lacks user scope or needs elevation, have an administrator install the named prerequisite separately. Restart if Windows requests it. Check node, npm, git, ffmpeg and ffprobe in a new terminal and reopen Setup.cmd with the same parent. If an interrupted download or scaffold left partial files, use a fresh parent. Never delete a workspace containing projects to retry setup.
 
-GitHub Actions checks source on Windows and synthetic exports on Linux. Manual workflow runs also exercise local 2B inference with synthetic inputs and a fixture transcript. These checks do not cover the full Windows installation, real Whisper transcription, LTX or large GPU models.
+GitHub Actions checks source on Windows and synthetic exports on Linux. Manual workflow runs also exercise local 2B inference with synthetic inputs and a fixture transcript. These checks do not cover the full Windows installation, real Whisper transcription, or large GPU models.

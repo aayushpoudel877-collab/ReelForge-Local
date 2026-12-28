@@ -15,7 +15,7 @@ python -c "import ast,pathlib; ast.parse(pathlib.Path('wan.py').read_text())"
 if($LASTEXITCODE){throw 'Invalid generator module'}
 Write-Host 'Source checks passed'
 
-foreach($file in 'ProEdit.ps1','Add-LTX.ps1'){
+foreach($file in 'ProEdit.ps1','panel/setup.ps1'){
     $syntax=$null
     $null=[Management.Automation.Language.Parser]::ParseFile((Resolve-Path $file).Path,[ref]$null,[ref]$syntax)
     if($syntax.Count){throw ($syntax | Out-String)}

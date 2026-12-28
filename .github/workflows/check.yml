@@ -64,3 +64,30 @@ jobs:
           test -s out/*/review.json
           test -s out/*/final.srt
           ffprobe -v error -show_entries stream=codec_name -of csv=p=0 out/*/subtitled.mp4 | grep mov_text
+  panel:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          $src=$PWD.Path
+          New-Item -Type Directory -Path 'test workspace' | Out-Null
+          Set-Location 'test workspace'
+          if(!(Get-Command ffmpeg.exe -ErrorAction SilentlyContinue)){
+            choco install ffmpeg -y --no-progress
+            if($LASTEXITCODE){throw 'FFmpeg unavailable'}
+          }
+          & "$src\panel\setup.ps1"
+          node panel/source/test/taste-check.js
+          if($LASTEXITCODE){throw 'Feedback regression'}
+          $p=Start-Process -FilePath panel\node_modules\electron\dist\electron.exe -ArgumentList 'panel --check-panel' -PassThru -RedirectStandardOutput panel.log -RedirectStandardError errors.log
+          if(!$p.WaitForExit(120000)){throw 'Panel startup timeout'}
+          Get-Content panel.log,errors.log
+          if($p.ExitCode -ne 0 -or !(Select-String -Path panel.log -Pattern 'auto controls ready')){throw 'Panel smoke test failed'}

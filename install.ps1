@@ -20,7 +20,7 @@ function Launcher($file,$command){
     @('@echo off','cd /d "%~dp0"',$command,'pause') | Set-Content -Encoding ASCII $file
 }
 try {
-    Write-Host 'Plan: inspect tools > prerequisites > project > official skills > captions > folders and editor > reference editor > optional Wan > verify test render > choose vision model > optional LTX Desktop'
+    Write-Host 'Plan: inspect tools > prerequisites > project > official skills > captions > folders and editor > reference editor > optional Wan > verify test render > choose vision model'
     if(![Environment]::Is64BitProcess -or $env:PROCESSOR_ARCHITECTURE -ne 'AMD64'){throw 'Use Windows x64 PowerShell.'}
     Add-Type -AssemblyName System.Windows.Forms
     if(!$Parent){
@@ -50,7 +50,7 @@ try {
             $gpu=RunTool nvidia-smi @('--query-gpu=name,memory.total','--format=csv,noheader')
         }
         Write-Host $gpu
-        $choice=[Windows.Forms.MessageBox]::Show("GPU: $gpu`nInclude local Wan generation? Recommended: NVIDIA RTX 30 series or newer, 12 GB VRAM, 32 GB RAM, 50 GB free. Select No to skip Wan. LTX is offered separately after setup.",'ReelForge', 'YesNoCancel','Question')
+        $choice=[Windows.Forms.MessageBox]::Show("GPU: $gpu`nInclude local Wan generation? Recommended: NVIDIA RTX 30 series or newer, 12 GB VRAM, 32 GB RAM, 50 GB free. Select No to skip Wan.",'ReelForge', 'YesNoCancel','Question')
         if($choice -eq 'Cancel'){exit 0}
         $wan=$choice -eq 'Yes'
         if($wan -and !(Get-Command nvidia-smi -ErrorAction SilentlyContinue)){throw 'Install a compatible NVIDIA driver first or choose No.'}
@@ -107,7 +107,6 @@ try {
     [IO.Directory]::CreateDirectory("$root\reference") | Out-Null
     [IO.Directory]::CreateDirectory("$root\director") | Out-Null
     if(!(Test-Path brief.txt)){New-Item brief.txt -ItemType File | Out-Null}
-    Copy-Item "$PSScriptRoot\Add-LTX.cmd","$PSScriptRoot\Add-LTX.ps1" . -Force
     Copy-Item "$PSScriptRoot\director.mjs","$PSScriptRoot\render.mjs" .\director -Force
     Copy-Item "$PSScriptRoot\director-package.json" .\director\package.json -Force
     Set-Location director
@@ -122,6 +121,11 @@ try {
     Launcher AutoEdit.cmd 'node director\director.mjs'
     Launcher ReRender.cmd 'if "%~1"=="" (echo Drag timeline.json here) else (node director\render.mjs "%~f1")'
     $report[$step]=if($cached){'already there'}else{'installed'}
+    $step='Reel Editor and Feedback'
+    & "$PSScriptRoot\panel\setup.ps1"
+    Launcher ReelEditor.cmd 'start "" "panel\node_modules\electron\dist\electron.exe" "%~dp0panel"'
+    Launcher Templates.cmd 'start "" "panel\node_modules\electron\dist\electron.exe" "%~dp0panel" --auto'
+    $report[$step]='installed'
     $step='Shotcut'
     $exe=Get-ChildItem .\timeline -Filter shotcut.exe -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
     if(!$exe){
@@ -171,8 +175,6 @@ try {
         if(Test-Path vision-runtime\model.txt){
             $report[$step]=if($hadModel){'already there'}else{'installed'}
         }
-        $step='Optional LTX Desktop'
-        & "$root\Add-LTX.ps1" -Offer
     }
 }catch{
     $report[$step]='failed'

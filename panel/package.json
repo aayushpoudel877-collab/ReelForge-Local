@@ -1,0 +1,9 @@
+{
+  "name": "reelforge-panel",
+  "private": true,
+  "version": "1.5.0",
+  "main": "main.cjs",
+  "dependencies": {
+    "electron": "^41.0.0"
+  }
+}
