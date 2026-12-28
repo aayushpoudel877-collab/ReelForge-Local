@@ -2,7 +2,7 @@
 
 [Download ZIP](https://github.com/aayushpoudel877-collab/ReelForge-Local/archive/refs/heads/main.zip) · [Windows source checks](https://github.com/aayushpoudel877-collab/ReelForge-Local/actions)
 
-A Windows x64 setup kit for vertical reels. Cut footage in Shotcut, build motion graphics with Remotion, transcribe audio locally with Whisper medium and edit from a reference and a written brief using CLIP and Qwen3-VL. Wan is available for optional generation. **Preview release** — end-to-end installation and GPU inference still need hardware validation.
+A Windows x64 setup kit for vertical reels. Cut footage in the integrated timeline, build motion graphics with Remotion, transcribe audio locally with Whisper medium and edit from a reference and a written brief using CLIP and Qwen3-VL. Wan is available for optional generation. **Preview release** — end-to-end installation and GPU inference still need hardware validation.
 
 ## Start here
 
@@ -17,6 +17,19 @@ A Windows x64 setup kit for vertical reels. Cut footage in Shotcut, build motion
 | Add generation | Same OS, modern NVIDIA RTX with BF16, current CUDA 12.8 compatible driver, 12 GB+ VRAM, 32 GB+ RAM, 50 GB free, Python 3.10–3.12 | Above plus isolated Python environment, CUDA PyTorch and Wan 2.1 T2V 1.3B Diffusers weights |
 
 These are planning estimates. Generation can be slow and can exceed available memory. AMD, Intel and CPU-only PCs should choose No. The generator uses the default CUDA device. Wan produces 432 by 768 draft shots, 49 frames at 16 fps. The Remotion test is full HD portrait.
+
+## Manual editing in ReelForge
+
+Run **Edit.cmd** after setup. The timeline is adapted from [Framecut Studio](https://github.com/aayushpoudel877-collab/Framecut-Studio/tree/833b5118e0111b50c3ea425bebc5a13b555f69ac). It starts in 9:16 at 1080p and 30 fps.
+
+1. **Import media** adds files to the bin. Click an item to append it, or drag it onto the timeline. Video, overlay, titles and two audio tracks share a playhead. Drag the ruler to scrub. Space toggles playback and the arrow keys step a frame.
+2. Select a clip, pull the ends to trim or press **S** to split. Move clips across compatible tracks. Hold Alt to bypass snapping. Delete leaves a gap. Shift+Delete closes it on the selected track. Ctrl+Z and Ctrl+Y undo and redo.
+3. Drag the selected visual in Preview to reposition it. Scroll over the preview to resize. Use Inspector for speed, volume, detach audio, rotation, colour, blur, end zoom and fades. Choose an entrance and use **Transition from previous** to overlap two clips on the same track. The overlap shortens the track and mixes any attached audio. Recheck captions and other tracks after timing changes.
+4. Add a title at the playhead. Set text, font, size, outline, shadow, glow, backdrop and animation. Combine an animation with independent entrance and exit effects. Use Caption Panel for timed words, SRT import, script alignment and transcription.
+5. For a green screen, put a replacement on Video and your foreground on Overlay. Enable **Chroma key**, choose the screen colour, then adjust tolerance, softness and despill. For ordinary footage use **Keep person** or **Keep main subject**. The first run downloads Python dependencies and ONNX weights. The editor processes the full source, creates a transparent PNG or 30 fps WebM in out/cutouts and keeps the original in the bin.
+6. Save a .framecut project with Ctrl+S and keep its source media in place. Export MP4 renders the preview canvas with FFmpeg. Use H.264/AAC, PNG or WAV for broad compatibility. Test a short cut before long exports.
+
+**Continue an automatic edit.** In Reel Editor or Auto Edit export first, then select **Send to timeline**. For ProEdit or older exports use **Import edited reel by shot**. Keep layers.json beside Finished video.mp4 or timeline.json beside final.mp4 (or one folder above reel.mp4). The app appends a sequence of independently trimmable segments. Previously rendered effects, text and audio remain part of those segments. Missing or mismatched timing data falls back to one clip. Start from raw footage to control every layer.
 
 ## ProEdit — edit from a reference and brief
 
@@ -87,7 +100,8 @@ The only automatic render is **out/test.mp4**. Look for “Setup OK”. ffprobe 
 
 | File inside ReelForge | Use |
 |---|---|
-| Edit.cmd | Launch the Shotcut timeline. Select a vertical 1080 × 1920, 30 fps video mode for reels. |
+| Edit.cmd | Open the integrated timeline and preview. |
+| Shotcut.cmd | Launch the standalone Shotcut editor. |
 | Studio.cmd | Open the blank Remotion project. Edit reel-editor/src. The setup card has a separate entry point. |
 | Captions.cmd | Drag a media file onto this launcher to create mono WAV and timestamped JSON in out. Review timing and spelling before publishing. |
 | Generate.cmd | Full pack only. Enter an English shot description. Output goes to broll. |

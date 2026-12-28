@@ -77,6 +77,10 @@ jobs:
       - shell: powershell
         run: |
           $ErrorActionPreference='Stop'
+          Get-ChildItem panel -Recurse -File -Include *.js,*.cjs | ForEach-Object {
+            node --check $_.FullName
+            if($LASTEXITCODE){throw "Invalid script $($_.Name)"}
+          }
           $src=$PWD.Path
           New-Item -Type Directory -Path 'test workspace' | Out-Null
           Set-Location 'test workspace'
@@ -98,3 +102,9 @@ jobs:
           $t=Start-Process -FilePath panel\node_modules\electron\dist\electron.exe -ArgumentList 'panel --check-timeline' -Wait -PassThru -RedirectStandardOutput timeline.log -RedirectStandardError timeline-errors.log
           Get-Content timeline.log,timeline-errors.log
           if($t.ExitCode -ne 0 -or !(Select-String -Path timeline.log -Pattern 'Timeline export verified')){throw 'Timeline smoke test failed'}
+      - name: Test subject and person masks on generated media
+        if: always()
+        shell: powershell
+        run: |
+          Set-Location 'test workspace'
+          node ..\tests\cutout.cjs

@@ -73,7 +73,7 @@ function sync(){
 function draw(){
   const w=canvas.width,h=canvas.height
   ctx.fillStyle='#000';ctx.fillRect(0,0,w,h)
-  for(const c of [...p.clips].sort((a,b)=>b.lane-a.lane)){
+  for(const c of [...p.clips].sort((a,b)=>b.lane-a.lane||a.start-b.start)){
     if(!active(c)||c.type==='audio')continue
     ctx.save()
     ctx.globalAlpha=opacity(c)*c.opacity/100
@@ -347,6 +347,24 @@ function inspect(){
   box.append(el('h3','Transitions'))
   option('enter','In',effects.modes);option('exit','Out',effects.modes)
   field('transitionTime','Time (s)',.05,5)
+  if(c.type==='video'||c.type==='image'){
+   const previous=p.clips.filter(x=>x.lane===c.lane&&x.start<c.start).sort((a,b)=>b.start-a.start)[0]
+   if(previous){
+    const join=el('button','Transition from previous','wide')
+    join.title='Overlap this shot and move later clips on the same track. Captions keep their times.'
+    join.onclick=()=>{
+     remember()
+     const length=Math.min(c.transitionTime||.45,c.length/2,previous.length/2)
+     const old=c.start,delta=end(previous)-length-old
+     for(const item of p.clips)if(item.lane===c.lane&&item.start>=old)item.start+=delta
+     c.enter=!c.enter||c.enter==='None'?'Fade':c.enter
+     c.transitionTime=length
+     time=c.start+length/2
+     refresh()
+    }
+    box.append(join)
+   }
+  }
   if(c.type!=='text'){
    defaults({keyed:false,keyColor:'#00ff00',tolerance:45,softness:30,spill:60})
    box.append(el('h3','Remove background'))
