@@ -137,7 +137,8 @@ try {
         if(!$exe){throw 'Shotcut executable missing'}
         $report[$step]='installed'
     }else{$report[$step]='already there'}
-    Launcher Edit.cmd ('start "" "'+$exe.FullName.Substring($root.Length+1)+'"')
+    Launcher Edit.cmd 'start "" "panel\node_modules\electron\dist\electron.exe" "%~dp0panel" --timeline'
+    Launcher Shotcut.cmd ('start "" "'+$exe.FullName.Substring($root.Length+1)+'"')
     if($wan){
         $step='Wan 2.1'
         $py='.\venv\Scripts\python.exe'

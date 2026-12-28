@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><base href="../">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; media-src 'self' file:; img-src 'self' file: data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'none'; object-src 'none'">
+<title>ReelForge Studio</title><link rel="stylesheet" href="studio/style.css"></head>
+<body>
+<header><strong><b>◧</b> ReelForge</strong><button id="open">Open</button><button id="save">Save as</button><span id="name">Untitled</span>
+<select id="ratio"><option>16:9</option><option selected>9:16</option><option>1:1</option><option>4:5</option></select>
+<select id="quality"><option>720p</option><option selected>1080p</option><option>2160p</option></select>
+<select id="fps"><option>24</option><option selected>30</option><option>60</option></select><button class="primary" id="export">Export MP4 ↗</button></header>
+<main>
+<aside><nav><button id="mediaTab" class="on">Media</button><button id="captionsTab">Caption Panel</button></nav>
+<section id="media"><button class="primary wide" id="import">＋ Import media</button><button id="cut" class="wide">Import edited reel by shot</button>
+<div class="pair"><button id="reels">Reel Editor</button><button id="templates">Auto Edit</button></div>
+<p>Click to append or drag onto a track. Drag clip edges to trim.</p><div id="bin"></div></section>
+<section id="captions" hidden><h3>Speech to captions</h3>
+<select id="language"><option value="auto">Detect language</option><option value="ne">Nepali</option><option value="en">English</option><option value="hi">Hindi</option></select>
+<select id="model"><option>small</option><option>tiny</option><option>medium</option><option>large-v3</option></select>
+<button id="listen" class="primary wide">Transcribe timeline</button>
+<p>First use downloads the speech engine and selected model. Processing runs locally.</p>
+<textarea id="script" rows="3" placeholder="Or paste your script here"></textarea>
+<button id="fit">Fit to voice</button><button id="srt">Open SRT</button><button id="subs">Save SRT</button>
+<h3>Animated style</h3><select id="preset" class="wide"></select>
+<label>Position<input type="range" id="cy" min="10" max="92" value="74"></label>
+<label>Size<input type="range" id="cs" min="40" max="180" value="100"></label>
+<div id="words"></div></section></aside>
+<article><div class="bar">Preview <small id="dims"></small></div>
+<div id="stage"><canvas id="screen"></canvas><div id="empty">Import media or open an edited reel</div></div>
+<footer><button id="prev">−1f</button><button id="play">▶</button><button id="next">+1f</button><code id="clock"></code></footer></article>
+<aside><div class="bar">Inspector</div><section id="props"></section></aside>
+</main>
+<div class="bar tools"><button id="undo">↶ Undo</button><button id="redo">↷ Redo</button><button id="split">Split · S</button><button id="dup">Duplicate</button><button id="del">Delete</button><button id="title">＋ Title</button><button id="snap" class="on" aria-pressed="true">Snap</button><button id="gap">Close gaps</button><span id="status"></span>Zoom<input id="zoom" type="range" min="4" max="180" value="48"></div>
+<div id="scroll"><div id="timeline"></div></div>
+<dialog id="busy"><h3 id="message"></h3><progress id="progress"></progress><button id="cancel">Cancel export</button></dialog>
+<script src="captions.js"></script><script src="script.js"></script><script src="styles.js"></script><script src="render.js"></script><script src="studio/editor.js"></script>
+</body></html>

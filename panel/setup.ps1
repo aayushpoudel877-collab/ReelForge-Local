@@ -16,6 +16,9 @@ try {
         if($LASTEXITCODE){throw 'Panel adaptation failed'}
         Set-Content ".ready-v2-$revision" $revision
     }
+    [IO.Directory]::CreateDirectory("$dir\source\studio") | Out-Null
+    Copy-Item "$PSScriptRoot\studio\*" "$dir\source\studio" -Force
+    Copy-Item "$PSScriptRoot\bridge.js" "$dir\source\bridge.js" -Force
     & npm.cmd install --no-audit --no-fund
     if($LASTEXITCODE){throw 'Electron installation failed'}
     if(!(Get-Command uv.exe -ErrorAction SilentlyContinue) -and !(Test-Path .\uv.exe)){

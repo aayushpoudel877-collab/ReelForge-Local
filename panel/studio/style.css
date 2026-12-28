@@ -1,0 +1,40 @@
+*{box-sizing:border-box}html{color-scheme:dark;--mint:#6de4bf;--line:#313439}
+body{margin:0;height:100vh;display:grid;grid-template-rows:56px minmax(0,1fr) 48px clamp(202px,31vh,355px);font:13px "Segoe UI",sans-serif;background:#101114;color:#ebedf1;overflow:hidden}
+header,nav,.bar,footer,label{display:flex;align-items:center;gap:7px}
+header,.bar,footer,nav{padding:9px 14px;border-bottom:1px solid var(--line)}
+header,aside,.tools,dialog{background:#1a1c20}strong{font-size:18px;margin-right:16px;letter-spacing:-.6px}b,.on,code{color:var(--mint)}
+#name,#status{flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+button,input,textarea,select{border:1px solid transparent;border-radius:6px;font:inherit;color:inherit;background:#292c32;padding:6px 9px;accent-color:var(--mint);min-width:0}
+button,select,input[type=range]{cursor:pointer}button:hover,select:hover{background:#383d44}button:disabled{opacity:.46}
+.primary,.primary:hover{background:var(--mint);color:#0b241d;font-weight:650}.primary:hover{filter:brightness(1.1)}
+main{display:grid;grid-template-columns:clamp(255px,21vw,340px) 1fr clamp(240px,20vw,320px);min-height:0;gap:2px}
+aside,article{display:flex;flex-direction:column;min-height:0;min-width:0}section{padding:14px;overflow:auto}
+.wide,textarea{width:100%;margin:6px 0}textarea{resize:vertical}h3{font-size:14px;margin:10px 0}p,small,#status,label{color:#a6abb5}p{line-height:1.55}small{margin-left:auto}
+#stage{flex:1;min-height:0;display:grid;place-items:center;position:relative;margin:12px}
+canvas{position:absolute;max-width:100%;max-height:100%;background:black}#empty{position:absolute;color:#9398a2}
+footer{justify-content:center}code{margin-left:14px}label{justify-content:space-between;margin:8px 0}label input,label select{width:54%}
+#bin button{display:flex;width:100%;gap:9px;align-items:center;margin:5px 0;text-align:left;overflow-wrap:anywhere}#bin video,#bin img{width:64px;height:45px;object-fit:cover;border-radius:4px}
+#scroll{overflow:auto;user-select:none}#timeline{position:relative;min-width:100%;--pitch:48px;background:repeating-linear-gradient(90deg,transparent 0 calc(var(--pitch) - 1px),#25272c calc(var(--pitch) - 1px) var(--pitch))}
+.row{height:46px;position:relative;border-bottom:1px solid var(--line);color:#8a909c;padding:12px}
+.ruler{height:26px;position:relative;font:11px monospace;color:#969ca7;cursor:crosshair}
+.ruler span,.clip,#head{position:absolute;top:3px}
+.clip{height:39px;background:#224f60;border:1px solid #3c8298;color:#fff;overflow:hidden;white-space:nowrap;cursor:grab;border-radius:5px;padding:9px;touch-action:none}
+.audio{background:#234b40;border-color:#43836c}.text{background:#593f79;border-color:#9966cb}.selected{outline:2px solid var(--mint);z-index:2}
+.clip i{position:absolute;top:0;bottom:0;width:7px;background:#ffffff30;cursor:ew-resize}.left{left:0}.right{right:0}
+#head{height:100%;background:#ff7864;width:2px;pointer-events:none;z-index:4}#head:before{content:'';position:absolute;left:-5px;border:6px solid transparent;border-top:11px solid #ff7864}
+dialog{border:1px solid #42464c;border-radius:12px;width:380px}dialog::backdrop{background:#0009}progress{width:100%;margin:14px 0;accent-color:var(--mint)}
+#words input{width:100%;margin:2px 0}#zoom{width:105px}#props h3{overflow-wrap:anywhere}nav button{flex:1;white-space:nowrap}
+.subtitle{background:#694923;border-color:#c58b40}.clip{max-width:none}.row{white-space:nowrap}
+
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+button:focus-visible,.clip:focus-visible{outline:2px solid var(--mint)}
+.tools button{white-space:nowrap}.tools{gap:5px;overflow-x:auto}
+.clip{isolation:isolate;font-size:12px;text-shadow:0 1px 3px #000;font-weight:600}
+.clip img{position:absolute;top:0;height:100%;max-width:none;z-index:-1;opacity:.58;pointer-events:none}
+.clip i{background:#fff4}.clip.selected i{background:var(--mint)}
+#stage canvas{box-shadow:0 3px 22px #0006}
+#empty{pointer-events:none;text-align:center;padding:12px;background:#101114d9;border-radius:8px}
+#empty[hidden]{display:none}
+#snap.on{background:#183f36}
+#stage{background:#0b0d10}
+@media(max-width:1150px){.tools button{padding-inline:6px}#zoom{width:75px}header strong{margin-right:0}}

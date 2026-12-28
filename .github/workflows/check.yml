@@ -91,3 +91,6 @@ jobs:
           Get-Content panel.log,errors.log
           Write-Host "Electron exit code $($p.ExitCode)"
           if((Select-String -Path panel.log -Pattern 'Uncaught') -or $p.ExitCode -ne 0 -or !(Select-String -Path panel.log -Pattern 'auto controls ready')){throw 'Panel smoke test failed'}
+          $t=Start-Process -FilePath panel\node_modules\electron\dist\electron.exe -ArgumentList 'panel --check-timeline' -Wait -PassThru -RedirectStandardOutput timeline.log -RedirectStandardError timeline-errors.log
+          Get-Content timeline.log,timeline-errors.log
+          if($t.ExitCode -ne 0 -or !(Select-String -Path timeline.log -Pattern 'Timeline export verified')){throw 'Timeline smoke test failed'}

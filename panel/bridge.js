@@ -32,7 +32,16 @@
    b.onclick=()=>{if(key==='out')ipc.invoke('folder');else if(!locked&&key!==TOOL&&confirm('Switch editors? Export first to keep the current draft.'))ipc.send('page',key)};
    bar.append(b);
   }
-  document.getElementById('add').onclick=()=>ipc.invoke('folder');
+  const manual=document.createElement('button');
+  manual.textContent='Timeline';
+  manual.onclick=()=>ipc.invoke('timeline');
+  bar.prepend(manual);
+  const send=document.getElementById('add');
+  send.textContent='Send to timeline';
+  send.onclick=async()=>{try{
+   if(!made?.video)throw Error('Export this version first.');
+   await ipc.invoke('timeline',made.video);
+  }catch(e){alert(e.message)}};
  });
  window.panelTest=async()=>{
   if(typeof made==='undefined'||typeof placed!=='function'||!document.querySelector('#make').onclick)throw Error('Missing editor bindings');
