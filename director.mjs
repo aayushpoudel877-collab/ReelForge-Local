@@ -115,12 +115,12 @@ for(let n=0;n<cuts.length-1;n++){
  ranked.sort((x,y)=>y.score-x.score);
  console.log('Selecting shot',n+1,'of',cuts.length-1);
  const {c:best,score,focus,grade}=director?await director.pick(n,ranked):ranked[0];
- chosen.push({focus,grade,file:best.file,start:best.start,len:b-a,
+ chosen.push({effect:a && R[a].m>48 && R[a].m>1.7*R[a-1].m ? (R[a].m>95?"impact":"whoosh") : null,focus,grade,file:best.file,start:best.start,len:b-a,
   brightness:Math.max(-0.06,Math.min(0.06,(target.l-best.l)/510)),score});
 }
 const out=fs.mkdtempSync(path.join(root,'out','cut-'));
 const plan=path.join(out,'timeline.json');
-const rows=chosen.map(c=>({focus:c.focus,grade:c.grade,
+const rows=chosen.map(c=>({effect:c.effect,focus:c.focus,grade:c.grade,
  source:path.relative(root,c.file),inSeconds:c.start/rate,frames:c.len*3,
  brightness:+c.brightness.toFixed(4),matchScore:+c.score.toFixed(4)
 }));

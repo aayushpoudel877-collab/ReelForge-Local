@@ -107,7 +107,7 @@ try {
     [IO.Directory]::CreateDirectory("$root\reference") | Out-Null
     [IO.Directory]::CreateDirectory("$root\director") | Out-Null
     if(!(Test-Path brief.txt)){New-Item brief.txt -ItemType File | Out-Null}
-    Copy-Item "$PSScriptRoot\director.mjs","$PSScriptRoot\render.mjs" .\director -Force
+    Copy-Item "$PSScriptRoot\director.mjs","$PSScriptRoot\render.mjs","$PSScriptRoot\effects.cjs" .\director -Force
     Copy-Item "$PSScriptRoot\director-package.json" .\director\package.json -Force
     Set-Location director
     $cached=Test-Path models
@@ -118,6 +118,8 @@ try {
     Copy-Item "$PSScriptRoot\ProEdit.ps1" . -Force
     Launcher ChooseModel.cmd 'powershell.exe -NoProfile -STA -ExecutionPolicy RemoteSigned -File ".\ProEdit.ps1" -Choose'
     Launcher ProEdit.cmd 'powershell.exe -NoProfile -STA -ExecutionPolicy RemoteSigned -File ".\ProEdit.ps1"'
+    Launcher UpdateSFX.cmd 'node director\effects.cjs'
+    RunTool node @('director\effects.cjs')
     Launcher AutoEdit.cmd 'node director\director.mjs'
     Launcher ReRender.cmd 'if "%~1"=="" (echo Drag timeline.json here) else (node director\render.mjs "%~f1")'
     $report[$step]=if($cached){'already there'}else{'installed'}

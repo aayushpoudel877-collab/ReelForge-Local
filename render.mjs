@@ -1,3 +1,4 @@
+import fx from './effects.cjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -31,7 +32,29 @@ export function render(plan){
  const manifest=path.join(dir,'shots.txt'),dest=path.join(dir,'reel.mp4');
  fs.writeFileSync(manifest,list.join('\n')+'\n');
  const voice=path.join(root,'voiceover.wav');
- const audio=fs.existsSync(voice)?['-i',voice,'-map','0:v','-map','1:a:0','-af','loudnorm=I=-16:TP=-1.5:LRA=11,apad','-c:a','aac','-t',String(frames/30)]:['-an'];
+ const assets=fx.bank(root),duration=frames/30,spoken=fs.existsSync(voice);
+ let cursor=0;
+ const hits=fx.select(rows.map(row=>{
+  const at=cursor/30;cursor+=row.frames;
+  return {at,s:assets[row.effect],db:spoken?-21:-15};
+ }),duration,assets);
+ fs.writeFileSync(path.join(dir,'effects.json'),JSON.stringify(hits.map(({at,s,db})=>({at,db,...s,file:path.basename(s.file)})),null,2));
+ const audio=[],chains=[],labels=[];
+ if(spoken){
+  audio.push('-i',voice);
+  chains.push('[1:a:0]highpass=f=65,loudnorm=I=-16:TP=-2:LRA=11,aresample=48000,aformat=channel_layouts=stereo,apad,atrim=duration='+duration+'[vo]');
+  labels.push('[vo]');
+ }
+ for(const {s,at,db} of hits){
+  const i=labels.length+1,label='[fx'+i+']';
+  audio.push('-i',s.file);
+  chains.push('['+i+':a:0]aresample=48000,aformat=channel_layouts=stereo,volume='+db+'dB,adelay='+Math.round((at-s.peak)*1000)+':all=1'+label);
+  labels.push(label);
+ }
+ if(labels.length){
+  chains.push(labels.join('')+'amix=inputs='+labels.length+':normalize=0,alimiter=limit=0.87:level=0:latency=1,apad,atrim=duration='+duration+'[mix]');
+  audio.push('-filter_complex',chains.join(';'),'-map','0:v','-map','[mix]','-c:a','aac','-b:a','192k','-t',String(duration));
+ }else audio.push('-an');
  ff('-f','concat','-safe','1','-i',manifest,...audio,'-c:v','copy','-movflags','+faststart',dest);
  const info=JSON.parse(execFileSync('ffprobe',['-v','error','-select_streams','v:0','-show_streams','-of','json',dest])).streams[0];
  if(+info.nb_frames!==frames||info.width!==1080||info.height!==1920||info.r_frame_rate!=='30/1')throw Error('Output verification failed. Check source lengths.');

@@ -22,3 +22,13 @@ write('edit.js',edit.slice(0,start)+
 
 write('reel.js',read('reel.js').replace('Render.loadFonts().then(() => { References.load();',
  "window.stylesReady = new Promise(resolve => window.addEventListener('DOMContentLoaded',resolve,{once:true})).then(()=>Render.loadFonts()).then(() => { References.load();"));
+
+const patched=read('edit.js').replace(/^const fitting = hits => .*$/m,
+ `const fitting = (hits,plan) => {
+   const fx=require(path.join(HERE,'effects.cjs'));
+   return fx.select(hits.map(h=>({...h,s:h.s||soundOf(h.id)})),plan.total/FPS,fx.bank(path.resolve(HERE,'../..')));
+ };`).replaceAll('hits = fitting(hits)','hits = fitting(hits,plan)')
+ .replaceAll("path.join(HERE, 'sounds', s.file)","path.resolve(HERE, 'sounds', s.file)")
+ .replaceAll("path.join(HERE, 'sounds', f.s.file)","path.resolve(HERE, 'sounds', f.s.file)");
+if(!patched.includes('fx.select')||patched.split('fitting(hits,plan)').length!==3)throw Error('Sound integration failed');
+write('edit.js',patched);

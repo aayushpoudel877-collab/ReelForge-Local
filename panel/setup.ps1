@@ -6,7 +6,7 @@ $dir=Join-Path $root 'panel'
 Copy-Item "$PSScriptRoot\main.cjs","$PSScriptRoot\bridge.js","$PSScriptRoot\prepare.cjs","$PSScriptRoot\package.json" $dir -Force
 Push-Location $dir
 try {
-    if(!(Test-Path ".ready-v2-$revision")){
+    if(!(Test-Path ".ready-v3-$revision")){
         & curl.exe -fL --retry 3 -o panel.zip "https://codeload.github.com/aayushpoudel877-collab/caption-panel/zip/$revision"
         if($LASTEXITCODE){throw "Panel download failed: $LASTEXITCODE"}
         [IO.Directory]::CreateDirectory("$dir\source") | Out-Null
@@ -14,9 +14,10 @@ try {
         if($LASTEXITCODE){throw "Panel extraction failed: $LASTEXITCODE"}
         & node prepare.cjs
         if($LASTEXITCODE){throw 'Panel adaptation failed'}
-        Set-Content ".ready-v2-$revision" $revision
+        Set-Content ".ready-v3-$revision" $revision
     }
     [IO.Directory]::CreateDirectory("$dir\source\studio") | Out-Null
+    Copy-Item "$PSScriptRoot\..\effects.cjs" "$dir\source" -Force
     Copy-Item "$PSScriptRoot\studio\*" "$dir\source\studio" -Force
     Copy-Item "$PSScriptRoot\bridge.js" "$dir\source\bridge.js" -Force
     & npm.cmd install --no-audit --no-fund
