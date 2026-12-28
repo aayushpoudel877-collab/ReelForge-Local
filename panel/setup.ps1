@@ -6,7 +6,7 @@ $dir=Join-Path $root 'panel'
 Copy-Item "$PSScriptRoot\main.cjs","$PSScriptRoot\bridge.js","$PSScriptRoot\prepare.cjs","$PSScriptRoot\package.json" $dir -Force
 Push-Location $dir
 try {
-    if(!(Test-Path ".ready-$revision")){
+    if(!(Test-Path ".ready-v2-$revision")){
         & curl.exe -fL --retry 3 -o panel.zip "https://codeload.github.com/aayushpoudel877-collab/caption-panel/zip/$revision"
         if($LASTEXITCODE){throw "Panel download failed: $LASTEXITCODE"}
         [IO.Directory]::CreateDirectory("$dir\source") | Out-Null
@@ -14,7 +14,7 @@ try {
         if($LASTEXITCODE){throw "Panel extraction failed: $LASTEXITCODE"}
         & node prepare.cjs
         if($LASTEXITCODE){throw 'Panel adaptation failed'}
-        Set-Content ".ready-$revision" $revision
+        Set-Content ".ready-v2-$revision" $revision
     }
     & npm.cmd install --no-audit --no-fund
     if($LASTEXITCODE){throw 'Electron installation failed'}

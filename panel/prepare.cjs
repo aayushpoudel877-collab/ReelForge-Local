@@ -19,3 +19,6 @@ write('edit.js',edit.slice(0,start)+
  "  if(!fs.existsSync(made.video))throw Error('No finished video');\n"+
  "  fs.writeFileSync(path.join(made.dir,'layers.json'),JSON.stringify({name:made.name,W:info.W,H:info.H,fps:FPS,length:plan.total/FPS,video,audio},null,2));\n"+
  "  return 'Saved '+made.video;\n}\n"+edit.slice(end));
+
+write('reel.js',read('reel.js').replace('Render.loadFonts().then(() => { References.load();',
+ "window.stylesReady = new Promise(resolve => window.addEventListener('DOMContentLoaded',resolve,{once:true})).then(()=>Render.loadFonts()).then(() => { References.load();"));

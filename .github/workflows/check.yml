@@ -87,7 +87,7 @@ jobs:
           & "$src\panel\setup.ps1"
           node panel/source/test/taste-check.js
           if($LASTEXITCODE){throw 'Feedback regression'}
-          $p=Start-Process -FilePath panel\node_modules\electron\dist\electron.exe -ArgumentList 'panel --check-panel' -PassThru -RedirectStandardOutput panel.log -RedirectStandardError errors.log
-          if(!$p.WaitForExit(120000)){throw 'Panel startup timeout'}
+          $p=Start-Process -FilePath panel\node_modules\electron\dist\electron.exe -ArgumentList 'panel --check-panel' -Wait -PassThru -RedirectStandardOutput panel.log -RedirectStandardError errors.log
           Get-Content panel.log,errors.log
-          if($p.ExitCode -ne 0 -or !(Select-String -Path panel.log -Pattern 'auto controls ready')){throw 'Panel smoke test failed'}
+          Write-Host "Electron exit code $($p.ExitCode)"
+          if((Select-String -Path panel.log -Pattern 'Uncaught') -or $p.ExitCode -ne 0 -or !(Select-String -Path panel.log -Pattern 'auto controls ready')){throw 'Panel smoke test failed'}
