@@ -97,6 +97,7 @@ async function read(ext){
  if(ext==='srt')return file.text()
  const entries=unzipSync(new Uint8Array(await file.arrayBuffer()),{filter:f=>f.compression===0&&f.originalSize===f.size})
  const {project,files}=JSON.parse(strFromU8(entries['project.json']))
+ if(project.version!==1||!Array.isArray(project.clips)||project.clips.length>1500||files.length>1000||project.clips.some(c=>typeof c.start!=='number'||typeof c.length!=='number'||!Number.isFinite(c.start+c.length)||c.start<0||c.length<=0||c.start+c.length>7200))throw Error('Unsupported browser project')
  const list=[],ids=new Map()
  for(const [i,f] of files.entries()){
   const a=await asset(new File([entries['asset-'+(i+1)]],f.name,{type:f.type}))

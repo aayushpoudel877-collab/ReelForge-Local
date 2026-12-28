@@ -32,7 +32,7 @@ const html=read('index.html').replace('<base href="../">','<meta name="viewport"
  .replace('Fit to voice','Fit to speech')
  .replace('<script src="studio/editor.js">','<script src="web.js"></script><script src="studio/editor.js">')
  .replace('</head>','<link rel="stylesheet" href="web.css"></head>')
-fs.writeFileSync('dist/index.html',html)
+fs.writeFileSync('dist/index.html',html.replace('<title>','<link rel="icon" href="data:,"><title>'))
 fs.copyFileSync('web/web.css','dist/web.css')
 const assets=fx.bank('dist')
 for(const s of Object.values(assets))s.file=s.file.slice(5)

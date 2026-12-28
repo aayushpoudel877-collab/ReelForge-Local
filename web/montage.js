@@ -58,7 +58,7 @@ export async function montage(mode){
 }
 export function controls(){
  $('empty').innerHTML='<strong>Start a new cut</strong>Drop footage here or import media.<br>Click a thumbnail to add it to the timeline.'
- $('cloud').innerHTML='<label>Shot length<select id="pace"><option value="1">Fast · 1s</option><option value="2.5" selected>Reel · 2.5s</option><option value="4">Slow · 4s</option></select></label><label><input id="autoSfx" type="checkbox" checked>Auto sound effects</label><button id="addFx">Add SFX to cuts</button><a target="_blank" rel="noopener" href="https://colab.research.google.com/github/aayushpoudel877-collab/ReelForge-Local/blob/main/ReelForge.ipynb">Open Google Colab ↗</a><small>AI captions, cutouts and cloud rendering. Upload files only in your notebook.</small>'
+ $('cloud').innerHTML='<label>Shot length<select id="pace"><option value="1">Fast · 1s</option><option value="2.5" selected>Reel · 2.5s</option><option value="4">Slow · 4s</option></select></label><label><input id="autoSfx" type="checkbox" checked>Auto sound effects</label><button id="addFx">Add SFX to cuts</button><a target="_blank" rel="noopener" href="https://colab.research.google.com/github/aayushpoudel877-collab/ReelForge-Local/blob/main/ReelForge.ipynb">Open Google Colab ↗</a><small>AI captions, subject masks, reference edits and cloud rendering. Upload files only in your notebook.</small>'
  $('addFx').onclick=async()=>{
   const times=p.clips.filter(c=>c.lane===2&&c.start>0&&!p.clips.some(x=>x.lane===4&&Math.abs(x.start-c.start)<.5)).map(c=>c.start).sort((a,b)=>a-b)
   if(!times.length)return warn(Error('Add a cut without an existing sound effect.'))
