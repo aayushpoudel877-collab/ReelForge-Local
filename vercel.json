@@ -1,0 +1,21 @@
+{
+  "buildCommand": "node web/build.mjs",
+  "installCommand": "npm install --prefix web --ignore-scripts --no-audit --no-fund",
+  "outputDirectory": "dist",
+  "framework": null,
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+name: Browser editor
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --prefix web --ignore-scripts --no-audit --no-fund
+      - run: node web/build.mjs
+      - run: npm install --prefix web --no-save playwright@1.55.0 --ignore-scripts
+      - name: Chrome timeline and export
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y ffmpeg
+          ffmpeg -v error -f lavfi -i color=red:s=320x180:r=30 -f lavfi -i sine=frequency=440 -t 1 -c:v libx264 -c:a aac demo.mp4
+          ffmpeg -v error -f lavfi -i color=blue:s=320x180 -vf drawbox=x=40:y=40:w=80:h=100:color=yellow:t=fill -frames:v 1 photo.png
+          python -m http.server 8080 -d dist --bind 127.0.0.1 &
+          node web/test.mjs
+          ffprobe -v error -show_entries stream=codec_type -of csv=p=0 test.mp4 | grep audio
+          ffmpeg -v error -xerror -i test.mp4 -f null -
+          test -s test.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ReelForge-Web
+          path: dist

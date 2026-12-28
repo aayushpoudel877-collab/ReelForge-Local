@@ -1,0 +1,9 @@
+{
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "mediabunny": "1.25.0",
+    "fflate": "0.8.2",
+    "esbuild": "0.25.12"
+  }
+}

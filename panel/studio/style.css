@@ -47,3 +47,5 @@ canvas{cursor:move;touch-action:none}.tools{overflow-y:hidden}.tools button{flex
 #photoDialog .pair{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 #photoDialog footer{justify-content:flex-end;flex-wrap:wrap}
 #photoNote{color:var(--mint)}
+
+#photoDialog canvas{position:relative;height:auto;width:auto}
