@@ -13,4 +13,9 @@ async function exercise(type,who){
  assert(alpha.some(v=>v<245))
  console.log('Verified alpha output',who,type)
 }
-exercise('image','subject').then(()=>exercise('video','person')).catch(e=>{console.error(e);process.exitCode=1})
+exercise('image','subject').then(()=>exercise('video','person')).then(async()=>{
+ const asset={path:path.resolve('sample.png'),type:'image',width:160,height:128}
+ const result=await require(path.join(root,'studio/photo.cjs'))({root,ff,uv,source:asset,reference:asset})
+ assert.ok(fs.existsSync(path.join(result.dir,'background.png')))
+ console.log('Verified automatic photo pipeline',result.layers.length)
+}).catch(e=>{console.error(e);process.exitCode=1})

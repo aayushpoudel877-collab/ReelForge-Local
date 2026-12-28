@@ -40,3 +40,10 @@ button:focus-visible,.clip:focus-visible{outline:2px solid var(--mint)}
 @media(max-width:1150px){.tools button{padding-inline:6px}#zoom{width:75px}header strong{margin-right:0}}
 
 canvas{cursor:move;touch-action:none}.tools{overflow-y:hidden}.tools button{flex-shrink:0}
+
+#photoDialog{width:min(920px,94vw);padding:20px}
+#photoDialog h2{margin:0 0 14px}
+#photoDialog canvas{display:block;max-height:44vh;max-width:100%;margin:10px auto;background:#0f1012;cursor:crosshair}
+#photoDialog .pair{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#photoDialog footer{justify-content:flex-end;flex-wrap:wrap}
+#photoNote{color:var(--mint)}

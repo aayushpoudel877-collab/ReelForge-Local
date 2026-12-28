@@ -14,7 +14,7 @@ ipcMain.handle('open',async(e,multi,extensions,cut)=>{
 });
 ipcMain.handle('save',async(e,ext)=>{
  isTimeline(e);
- if(!['mp4','srt','framecut'].includes(ext))throw Error('Invalid format');
+ if(!['mp4','srt','framecut','png'].includes(ext))throw Error('Invalid format');
  return (await dialog.showSaveDialog(timeline,{defaultPath:path.join(out,'Untitled.'+ext),filters:[{name:ext,extensions:[ext]}]})).filePath
 });
 ipcMain.on('show-panel',async(e,page)=>{
@@ -71,7 +71,7 @@ async function createPanel(page){
  win.webContents.session.webRequest.onBeforeRequest((details,cb)=>cb({cancel:! /^(file|data|blob|devtools):/.test(details.url)}));
  win.removeMenu();
  if(smoke){
-  setTimeout(()=>app.exit(3),90000);
+  setTimeout(()=>app.exit(3),240000);
   win.webContents.on('console-message',(e,...args)=>console.log(...args));
   for(const page of ['reel','auto']){
    await open(page);

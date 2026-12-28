@@ -9,7 +9,7 @@
 <select id="fps"><option>24</option><option selected>30</option><option>60</option></select><button class="primary" id="export">Export MP4 ↗</button></header>
 <main>
 <aside><nav><button id="mediaTab" class="on">Media</button><button id="captionsTab">Caption Panel</button></nav>
-<section id="media"><button class="primary wide" id="import">＋ Import media</button><button id="cut" class="wide">Import edited reel by shot</button>
+<section id="media"><button class="primary wide" id="import">＋ Import media</button><div class="pair"><button id="matchPhoto">Match photo</button><button id="still">Save PNG</button></div><button id="cut" class="wide">Import edited reel by shot</button>
 <div class="pair"><button id="reels">Reel Editor</button><button id="templates">Auto Edit</button></div>
 <p>Click to append or drag onto a track. Drag clip edges to trim.</p><div id="bin"></div></section>
 <section id="captions" hidden><h3>Speech to captions</h3>
@@ -30,6 +30,14 @@
 </main>
 <div class="bar tools"><button id="undo">↶ Undo</button><button id="redo">↷ Redo</button><button id="split">Split · S</button><button id="dup">Duplicate</button><button id="del">Delete</button><button id="ripple" title="Delete and close the gap on this track · Shift+Delete">Ripple delete</button><button id="title">＋ Title</button><button id="snap" class="on" aria-pressed="true">Snap</button><button id="gap">Close gaps</button><span id="status"></span>Zoom<input id="zoom" type="range" min="4" max="180" value="48"></div>
 <div id="scroll"><div id="timeline"></div></div>
+<dialog id="photoDialog">
+<h2>Match a reference</h2>
+<div class="pair"><div><button id="pickSource">1 · Your photo</button><canvas id="fromPhoto"></canvas></div><div><button id="pickTarget">2 · Reference</button><canvas id="toPhoto"></canvas></div></div>
+<p>Leave both images unmarked for automatic subject detection. For precise placement, draw a box on your photo, then a matching box on the reference. Repeat for up to eight elements. Manual selections keep rectangular edges.</p>
+<label>Colour match <input id="strength" type="range" min="0" max="100" value="65"><output id="percent">65%</output></label>
+<p id="photoNote"></p>
+<footer><button id="photoBack">Undo box</button><button id="photoReset">Clear boxes</button><button id="photoCancel">Cancel</button><button id="photoBuild" class="primary">Add to timeline</button></footer>
+</dialog>
 <dialog id="busy"><h3 id="message"></h3><progress id="progress"></progress><button id="cancel">Cancel export</button></dialog>
-<script src="captions.js"></script><script src="script.js"></script><script src="styles.js"></script><script src="render.js"></script><script src="studio/effects.js"></script><script src="studio/editor.js"></script>
+<script src="captions.js"></script><script src="script.js"></script><script src="styles.js"></script><script src="render.js"></script><script src="studio/effects.js"></script><script src="studio/editor.js"></script><script src="studio/photos.js"></script>
 </body></html>

@@ -1,7 +1,8 @@
 'use strict'
 const $=id=>document.getElementById(id), api=window.studio
 const canvas=$('screen'),ctx=canvas.getContext('2d',{willReadFrequently:true}),layer=document.createElement('canvas')
-const lanes=['Titles','Overlay','Video','Audio 1','Audio 2']
+const lanes=['Titles','Overlay','Video','Audio 1','Audio 2',...Array.from({length:8},(_,i)=>'Element '+(i+1))]
+const audioLane=n=>n===3||n===4, depth=n=>n>=5?2-(n-4)/9:n
 const el=(tag,text='',cls='')=>{let n=document.createElement(tag);n.textContent=text;n.className=cls;return n}
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),id=()=>crypto.randomUUID()
 let p={version:1,clips:[],words:[],ratio:'9:16',quality:'1080p',fps:30,preset:0,cy:74,cs:100}
@@ -73,7 +74,7 @@ function sync(){
 function draw(){
   const w=canvas.width,h=canvas.height
   ctx.fillStyle='#000';ctx.fillRect(0,0,w,h)
-  for(const c of [...p.clips].sort((a,b)=>b.lane-a.lane||a.start-b.start)){
+  for(const c of [...p.clips].sort((a,b)=>depth(b.lane)-depth(a.lane)||a.start-b.start)){
     if(!active(c)||c.type==='audio')continue
     ctx.save()
     ctx.globalAlpha=opacity(c)*c.opacity/100
@@ -124,8 +125,8 @@ function fresh(asset,lane,start){
 }
 function append(a,lane=a.type==='audio'?3:a.type==='text'?0:2,start){
   remember()
-  if(a.type==='audio'&&lane<3)lane=3
-  if(a.type!=='audio'&&lane>2)lane=2
+  if(a.type==='audio'&&!audioLane(lane))lane=3
+  if(a.type!=='audio'&&audioLane(lane))lane=2
   const c=fresh(a,lane,start??Math.max(0,...p.clips.filter(x=>x.lane===lane).map(end)))
   p.clips.push(c);selected=c.id;time=c.start;refresh()
 }
@@ -218,6 +219,7 @@ function timeline(){
   }
   const rows=lanes.map((name,k)=>{
     const row=el('div',name,'row');line.append(row)
+    if(k>=5&&!p.clips.some(c=>c.lane===k))row.style.display='none'
     row.ondragover=e=>e.preventDefault()
     row.ondrop=e=>{e.preventDefault();const a=bin.get(e.dataTransfer.getData('text/plain'));if(a)append(a,k,at(e))}
     return row
@@ -245,7 +247,7 @@ function timeline(){
         else{
           c.start=Math.max(0,orig.start+d)
           const lane=rows.findIndex(row=>ev.clientY>=row.getBoundingClientRect().top&&ev.clientY<row.getBoundingClientRect().bottom)
-          if(lane>=0&&(lane>=3)===(c.type==='audio'))c.lane=lane
+          if(lane>=0&&audioLane(lane)===(c.type==='audio'))c.lane=lane
           if(snap&&!ev.altKey){
             let delta=7/z
             for(const point of [0,time,...p.clips.filter(x=>x!==c&&x.lane===c.lane).flatMap(x=>[x.start,end(x)])]){
@@ -525,7 +527,7 @@ async function init(){
   for(const k of ['ratio','quality','fps','cy','cs','preset'])$(k).onchange=()=>{remember();p[k]=typeof p[k]==='number'?+$(k).value:$(k).value;refresh()}
   $('zoom').oninput=()=>{timeline();seek(time)}
   window.onkeydown=e=>{
-    if($('busy').open||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return
+    if($('busy').open||$('photoDialog').open||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return
     const f=({Space:play,KeyS:e.ctrlKey?actions.save:split,Delete:e.shiftKey?ripple:remove,ArrowLeft:actions.prev,ArrowRight:actions.next,KeyZ:e.ctrlKey?actions.undo:null,KeyY:e.ctrlKey?actions.redo:null})[e.code]
     if(f){e.preventDefault();f()}
   }
@@ -559,6 +561,7 @@ async function init(){
     await renderMovie()
     const proof=await api.proof()
     if(!proof.audio||proof.type!=='video'||Math.abs(proof.duration-1)>.1)throw Error('Invalid output')
+    await verifyPhotos()
     api.report('')
   }
 }

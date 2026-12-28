@@ -124,6 +124,10 @@ const rows=chosen.map(c=>({effect:c.effect,focus:c.focus,grade:c.grade,
  source:path.relative(root,c.file),inSeconds:c.start/rate,frames:c.len*3,
  brightness:+c.brightness.toFixed(4),matchScore:+c.score.toFixed(4)
 }));
+if(rows.length>1&&!rows.some(r=>r.effect)){
+ const best=rows.reduce((winner,_,i)=>i&&R[cuts[i]].m>R[cuts[winner]].m?i:winner,1);
+ rows[best].effect='whoosh';
+}
 fs.writeFileSync(plan,JSON.stringify(rows,null,2));
 console.log('Edit plan:',plan);
 const {render}=await import('./render.mjs');

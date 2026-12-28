@@ -15,7 +15,12 @@ const bytes=noise(.5);
 (async()=>{
  await fx.refresh('demo/sfx/Openverse',async url=>url===x.url?bytes:JSON.stringify({results:[x]}));
  const assets=fx.bank('demo');
- assert.ok(assets.impact);
+ assert.equal(assets.impact.license,'cc0');
+ for(const cat of ['click','pop','whoosh']){
+  const s=assets[cat];assert.equal(s.source,'ReelForge local synthesis');
+  assert.ok(fx.inspect(require('node:fs').readFileSync(s.file),cat));
+ }
+ console.log('Verified offline effects');
  const hits=fx.select([1,1.1,3,6,9.99].map(at=>({at,s:assets.impact})),10,assets);
  assert.deepEqual(hits.map(h=>h.at),[1,6]);
  console.log('Sound filters passed');

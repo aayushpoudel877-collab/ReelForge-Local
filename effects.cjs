@@ -62,6 +62,32 @@ async function refresh(dir,request=get){
   }catch(e){console.warn('Openverse',k,e.message);break}
  }
 }
+// Deterministic one-shots for offline installs and rejected downloads.
+function local(root,cat){
+ const dir=path.join(root,'sfx','Generated'),file=path.join(dir,cat+'-v1.wav');
+ const length={click:.065,pop:.145,impact:.31,whoosh:.39}[cat];
+ const n=Math.round(48000*length),a=Buffer.alloc(44+n*2);
+ a.write('RIFF');a.writeUInt32LE(a.length-8,4);a.write('WAVEfmt ',8);
+ a.writeUInt32LE(16,16);a.writeUInt16LE(1,20);a.writeUInt16LE(1,22);
+ a.writeUInt32LE(48000,24);a.writeUInt32LE(96000,28);a.writeUInt16LE(2,32);a.writeUInt16LE(16,34);
+ a.write('data',36);a.writeUInt32LE(n*2,40);
+ let seed=881,low=0,air=0,peak=0,pos=0;
+ for(let i=0;i<n;i++){
+  const t=i/48000,u=i/n;
+  seed=(Math.imul(1664525,seed)+1013904223)>>>0;
+  const noise=seed/2147483648-1;
+  low+=.04*(noise-low);air+=(.09+.3*Math.sin(Math.PI*u))*(noise-air);
+  const v=cat==='whoosh'?(air-low)*Math.sin(Math.PI*u)**3:
+   (1-Math.exp(-t*1400))*Math.exp(-7*u)*(cat==='click'?noise-air:
+   cat==='pop'?Math.sin(6.283*t*(680-320*u)):Math.sin(6.283*(68*t+1.8*(1-Math.exp(-40*t))))+.5*air);
+  const y=Math.round(21000*Math.min(1,(n-i)/120)*Math.tanh(v));
+  if(Math.abs(y)>peak){peak=Math.abs(y);pos=i}
+  a.writeInt16LE(y,44+i*2);
+ }
+ fs.mkdirSync(dir,{recursive:true});
+ if(!fs.existsSync(file)||!fs.readFileSync(file).equals(a))fs.writeFileSync(file,a);
+ return {file,cat,length,peak:pos/48000,source:'ReelForge local synthesis'};
+}
 function bank(root){
  const dir=path.join(root,'sfx','Openverse'),assets={};
  for(const k of Object.keys(terms)){
@@ -71,12 +97,13 @@ function bank(root){
    if(m.cat===k&&m.license==='cc0'&&m.peak>=0&&m.peak<m.length&&m.length<=max[k]&&fs.existsSync(file))assets[k]={...m,file};
   }catch{}
  }
+ for(const k of Object.keys(terms))if(!assets[k])assets[k]=local(root,k);
  return assets;
 }
 function select(hits,total,assets){
  const out=[],last={};let end=-2;
  for(const hit of [...hits].sort((a,b)=>a.at-b.at)){
-  const k=hit.s?.cat, s=Object.hasOwn(assets,k)?assets[k]:hit.s;
+  const k=hit.s?.cat||hit.id?.split('-')[0], s=Object.hasOwn(assets,k)?assets[k]:hit.s;
   if(!s||!Object.hasOwn(terms,k)||!Number.isFinite(hit.at)||!Number.isFinite(s.peak)||!Number.isFinite(s.length)||s.length>max[k])continue;
   const start=hit.at-s.peak;
   if(start<0||start<end+1.35||start+s.length>total||hit.at-(last[k]??-10)<4)continue;

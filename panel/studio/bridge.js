@@ -35,6 +35,30 @@ async function save(ext){
 }
 contextBridge.exposeInMainWorld('studio',{
   verify,
+  async photoPick(){
+    const [file]=await ipc.invoke('open',false,['jpg','jpeg','png','bmp','webp'])
+    return file?inspect(file):null
+  },
+  async photoMatch(a,b,pairs,strength){
+    if(!allowed.has(a)||!allowed.has(b))throw Error('Import both photos')
+    const result=await require('./photo.cjs')({root,uv:config.uv,ff,source:await inspect(a),reference:await inspect(b),pairs,strength})
+    const background=await inspect(path.join(result.dir,'background.png'))
+    for(const layer of result.layers)layer.asset=await inspect(path.join(result.dir,layer.file))
+    return {background,layers:result.layers,targets:result.targets}
+  },
+  async png(data){
+    const bytes=Buffer.from(data)
+    if(bytes.toString('hex',0,8)!=='89504e470d0a1a0a')throw Error('Invalid PNG')
+    const file=verify?path.join(temp,'proof.png'):await save('png')
+    if(file)fs.writeFileSync(file,bytes)
+    return !!file
+  },
+  async testPhoto(){
+    if(!verify)throw Error('Test only')
+    const file=path.join(temp,'photo.png')
+    await run(ff,['-v','error','-f','lavfi','-i','color=blue:s=320x180','-vf','drawbox=x=40:y=40:w=80:h=100:color=yellow:t=fill','-frames:v','1',file])
+    return inspect(file)
+  },
   async cutout(file,who){
     if(!allowed.has(file))throw Error('Select imported media')
     const asset=await inspect(file)
